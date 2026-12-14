@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import contextlib
 import ipaddress
+import json
 import logging
 import re
 import socket
@@ -39,6 +40,7 @@ import sys
 import tempfile
 import threading
 import uuid
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
@@ -471,3 +473,172 @@ def _friendly(exc: Exception) -> str:
     if "timeout" in text or "timed out" in text:
         return "The request timed out. Try a shorter document or question."
     return "Something went wrong. Please try again with a different document or question."
+
+
+# ---------------------------------------------------------------------------
+# what a result could not verify, and what the documents lack
+# ---------------------------------------------------------------------------
+# Display and data extraction only: this reads the result the pipeline already
+# produced (result.gate2_verdict.claims, result.outcome, result.abstention_reason,
+# result.verified_facts) and changes nothing about how verification works.
+#
+# Gate 2 verdict labels, by the pipeline's own bucketing (pipeline_log.claim_verdict_bucket):
+#   grounded    supported_single, supported_combination, supported_presence,
+#               supported_numeric, visually_verified, visual_counted
+#   ungrounded  not_supported, external_unsupported, caption_only_uncertified,
+#               false_hedge                      (all block grounding)
+#   excluded    meta_excluded (commentary about the passages), absence_unverified
+#               (a hedge such as "the passages do not state X" that the evidence did
+#               not contradict -- non-blocking)
+# "Asserted but not grounded" is exactly the ungrounded bucket. absence_unverified is
+# NOT a failed assertion; it is the answer saying what the documents lack, so it feeds
+# missing_info instead.
+_ABSENCE_LABEL = "absence_unverified"
+_MAX_MISSING = 5
+_MAX_PHRASE_WORDS = 14
+_HEDGE_TAIL_RE = re.compile(
+    r"\b(?:do(?:es)?\s*n[o']t|never|(?:is|are|was|were)\s+not|fails?\s+to|lacks?)\s+"
+    r"(?:(?:explicitly|specifically|directly|clearly)\s+)?"
+    r"(?:state|mention|discuss|address|cover|describe|contain|provide|specify|say|include|"
+    r"report|define|list|give|establish|indicate|identify|discussed|mentioned|addressed|"
+    r"covered|stated|described|specified|provided|included|found|defined)\b\s*"
+    r"(?:(?:that|whether|of|about|on|any)\s+)*",
+    re.IGNORECASE,
+)
+
+_HEDGE_NO_RE = re.compile(
+    r"\b(?:no|lacks?\s+(?:any\s+)?)\s*(?:information|mention|discussion|reference|detail|details|data)"
+    r"\s+(?:(?:about|on|regarding|of|concerning)\s+)+",
+    re.IGNORECASE,
+)
+
+_MISSING_INFO_PROMPT = """\
+A question was asked of a set of documents, and the system could not fully verify \
+an answer. List what the documents appear to LACK that would be needed to answer it.
+
+Question: {question}
+
+What was found and verified:
+{found}
+
+What could not be verified, or why it declined:
+{failed}
+
+Reply with ONLY a JSON array of 1 to 5 short noun phrases (at most 6 words each), \
+each naming one specific piece of information the documents lack. Do not restate \
+the question, do not invent details, and do not include anything the documents did \
+provide. No markdown, no commentary."""
+
+
+@dataclass
+class MissingFacts:
+    unverified_claims: list[str] = field(default_factory=list)  # asserted, not grounded
+    missing_info: list[str] = field(default_factory=list)       # what the documents lack
+    is_complete: bool = True                                    # nothing missing
+
+
+def _absence_phrase(claim_text: str) -> str | None:
+    """The denied subject of a hedge ("do not state X" -> "X"), or None when it
+    cannot be cut out cleanly."""
+    match = _HEDGE_TAIL_RE.search(claim_text or "") or _HEDGE_NO_RE.search(claim_text or "")
+    if not match:
+        return None
+    tail = re.sub(r"\s+", " ", claim_text[match.end():]).strip(" .,:;\"'()[]")
+    if not tail or len(tail.split()) > _MAX_PHRASE_WORDS:
+        return None
+    return tail
+
+
+def _dedupe(items) -> list[str]:
+    seen, out = set(), []
+    for item in items:
+        text = re.sub(r"\s+", " ", str(item or "")).strip()
+        if text and text.lower() not in seen:
+            seen.add(text.lower())
+            out.append(text)
+    return out
+
+
+def _gate1_detail(reason: str | None) -> str:
+    """The question-specific sentence of an insufficient-coverage abstention, or a
+    generic phrase when the reason is only the stock template."""
+    text = (reason or "").strip()
+    text = re.sub(r"^Insufficient coverage to answer this question[.:]?\s*", "", text)
+    text = re.sub(r"\s*External sources were not consulted.*$|\s*An external search was.*$",
+                  "", text, flags=re.DOTALL)
+    if not text or text.lower().startswith("the available documents do not contain"):
+        return "Information relevant to this question"
+    return text[:160].rstrip()
+
+
+def _llm_missing_phrases(question: str, found: list[str], failed: list[str],
+                         user_key: str | None) -> list[str] | None:
+    """One DeepSeek call -> up to 5 short noun phrases, or None on any failure.
+    Runs under the request lock and the visitor's key context like a query."""
+    from verirag.llm.client import chat_completion
+    prompt = _MISSING_INFO_PROMPT.format(
+        question=question or "(not recorded)",
+        found="\n".join(f"- {t[:200]}" for t in found[:6]) or "(nothing verified)",
+        failed="\n".join(f"- {t[:300]}" for t in failed[:8]) or "(no detail recorded)",
+    )
+    try:
+        with _REQUEST_LOCK, _key_context(user_key):
+            raw = chat_completion(messages=[{"role": "user", "content": prompt}],
+                                  temperature=0.0, max_tokens=200)
+    except Exception as exc:  # noqa: BLE001 - quota, network: fall back, never break the UI
+        logger.warning("missing-info call failed: %s", exc)
+        return None
+    if not raw:
+        return None
+    start, end = raw.find("["), raw.rfind("]")
+    if start == -1 or end <= start:
+        return None
+    try:
+        items = json.loads(raw[start:end + 1])
+    except json.JSONDecodeError:
+        return None
+    phrases = _dedupe(i for i in items if isinstance(i, str) and 2 <= len(i.strip()) <= 80
+                      ) if isinstance(items, list) else []
+    return phrases[:_MAX_MISSING] or None
+
+
+def extract_missing_facts(result, question: str = "", user_key: str | None = None,
+                          allow_llm: bool = False) -> MissingFacts:
+    """What this result asserted without grounding, and what the documents lack.
+
+    A fully verified answer returns an empty, complete MissingFacts and never calls
+    the model. Otherwise missing_info is taken, in order, from: the answer's own
+    "the passages do not state X" hedges (no model call); one cached DeepSeek call
+    when ``allow_llm`` (the caller has already checked the budget / key); a plain
+    derivation from the abstention reason. The result is cached on ``result``.
+    """
+    cached = getattr(result, "_missing_facts", None)
+    if isinstance(cached, MissingFacts):
+        return cached
+
+    from verirag.pipeline_log import claim_verdict_bucket
+    claims = list(getattr(getattr(result, "gate2_verdict", None), "claims", None) or [])
+    unverified = _dedupe(c.claim_text for c in claims
+                         if claim_verdict_bucket(c.verdict) == "ungrounded")
+    fully_verified = (getattr(result, "outcome", "verified") == "verified"
+                      and not getattr(result, "abstained", False))
+
+    if fully_verified and not unverified:
+        facts = MissingFacts([], [], True)
+    else:
+        absence = [c.claim_text for c in claims if c.verdict == _ABSENCE_LABEL]
+        phrases = _dedupe(p for p in (_absence_phrase(t) for t in absence) if p)[:_MAX_MISSING]
+        if not phrases and allow_llm:
+            found = [getattr(f, "text", str(f)) for f in getattr(result, "verified_facts", []) or []]
+            failed = unverified + ([getattr(result, "abstention_reason", "") or ""]
+                                   if getattr(result, "abstained", False) else [])
+            phrases = _llm_missing_phrases(question, found, failed, user_key) or []
+        if not phrases and getattr(result, "abstained", False):
+            phrases = [_gate1_detail(getattr(result, "abstention_reason", None))
+                       if getattr(result, "outcome", "") == "abstained_insufficient"
+                       else "Support for the claims listed above"]
+        facts = MissingFacts(unverified, phrases[:_MAX_MISSING], False)
+
+    with contextlib.suppress(Exception):
+        result._missing_facts = facts
+    return facts

@@ -326,8 +326,23 @@ def _trace_md(r) -> str:
     return "\n".join(lines)
 
 
+def _missing_md(mf) -> str:
+    """"Not verified" / "Missing from the documents" sections, each only when non-empty;
+    nothing at all for a fully verified answer."""
+    if mf is None or mf.is_complete:
+        return ""
+    def bullets(items):
+        return "\n".join(f"- {html.escape(i, quote=False)}" for i in items)
+    parts = []
+    if mf.unverified_claims:
+        parts.append("### Not verified\n\n" + bullets(mf.unverified_claims))
+    if mf.missing_info:
+        parts.append("### Missing from the documents\n\n" + bullets(mf.missing_info))
+    return "\n\n".join(parts)
+
+
 def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
-    """Streaming handler. Yields (status, answer, sources, trace, pipelog_md, free_used).
+    """Streaming handler. Yields (status, answer, sources, trace, pipelog_md, free_used, missing_facts).
 
     Each pipeline step updates the status AND the live Pipeline Log in real time;
     the final yield replaces the live log with the full formatted tables. Gradio
@@ -343,7 +358,7 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
     try:
         question = H.validate_question(question, MAX_QUESTION_CHARS)
     except DemoError as e:
-        yield (f"[!] {e}", "", "", "", "Run a query to see the pipeline trace.", free_used)
+        yield (f"[!] {e}", "", "", "", "Run a query to see the pipeline trace.", free_used, None)
         return
 
     visitor_free = free_used < FREE_QUERIES
@@ -353,7 +368,7 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
                if not _budget_allows() else f"You've used your {FREE_QUERIES} free demo queries.")
         yield (f"[key] {why} Paste your own DeepSeek API key below to continue — used "
                "only for your session, never stored.", "", "", "",
-               "Run a query to see the pipeline trace.", free_used)
+               "Run a query to see the pipeline trace.", free_used, None)
         return
     user_key = None if use_backend else byo_key
 
@@ -368,18 +383,18 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
         if kind == "step":
             log(f"step: {payload}")
             live_log.append(f"**{payload}**")
-            yield ("[running] Thinking...", "", "", "", "\n\n".join(live_log), free_used)
+            yield ("[running] Thinking...", "", "", "", "\n\n".join(live_log), free_used, None)
         elif kind == "__quota__":
             msg = ("[blocked] **API limit reached on your key.** Wait a moment and try again, or "
                    "use a different key." if payload else
                    "[blocked] **The demo is experiencing high traffic** and has hit its API quota. "
                    "Try again in a few minutes, or enter your own DeepSeek API key.")
             log("quota")
-            yield (msg, "", "", "", "\n\n".join(live_log), free_used)
+            yield (msg, "", "", "", "\n\n".join(live_log), free_used, None)
             return
         elif kind == "__error__":
             log(f"error: {payload}")
-            yield (f"[!] Query failed: {payload}", "", "", "", "\n\n".join(live_log), free_used)
+            yield (f"[!] Query failed: {payload}", "", "", "", "\n\n".join(live_log), free_used, None)
             return
         elif kind == "__result__":
             result = payload
@@ -387,17 +402,29 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
     if result is None:
         log("no result")
         yield ("[!] Query failed: no result produced.", "", "", "",
-               "\n\n".join(live_log), free_used)
+               "\n\n".join(live_log), free_used, None)
         return
 
     if use_backend:
         _budget_consume()
         free_used += 1
     answer_md, sources_md = _render_result(question, result)
+    try:
+        # We only get here with budget (backend path) or the visitor's own key, so
+        # the one-call fallback for missing_info is allowed; it is cached on result.
+        missing = H.extract_missing_facts(result, question=question, user_key=user_key,
+                                          allow_llm=True)
+    except Exception as e:  # noqa: BLE001 - never lose the answer over the extra sections
+        log(f"missing-facts failed: {e}")
+        missing = None
+    if missing is not None:
+        extra = _missing_md(missing)
+        if extra:
+            answer_md = f"{answer_md}\n\n{extra}"
     status = "[OK] Done" + (f" · {FREE_QUERIES - free_used} free queries left" if use_backend else "")
     full_log = _pipelog_md(list(getattr(result, "pipeline_log", None) or []))
     log(f"done: outcome={getattr(result,'outcome',None)}")
-    yield (status, answer_md, sources_md, _trace_md(result), full_log, free_used)
+    yield (status, answer_md, sources_md, _trace_md(result), full_log, free_used, missing)
 
 
 # ---------------------------------------------------------------------------
@@ -525,6 +552,8 @@ code, pre { font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace !i
 def build_demo() -> gr.Blocks:
     with gr.Blocks(title="VeriRAG", theme=gr.themes.Soft(), fill_width=True, css=_CSS) as demo:
         session_id = gr.State(value=H.new_session_id())
+        # MissingFacts of the latest answer (None until a query finishes); Part 3 reads it.
+        missing_state = gr.State(value=None)
         free_used = gr.BrowserState(0, storage_key="verirag_free_used")
 
         gr.Markdown(NOTICE)
@@ -621,7 +650,7 @@ def build_demo() -> gr.Blocks:
 
         _ask_io = dict(
             inputs=[question, fmt, corpus_only, free_used, byo_key, session_id],
-            outputs=[status, answer, sources, trace, pipelog_md, free_used],
+            outputs=[status, answer, sources, trace, pipelog_md, free_used, missing_state],
             concurrency_limit=1,
         )
         run = (ask_btn.click(_running, outputs=[stop_btn, ask_btn])
