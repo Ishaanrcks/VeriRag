@@ -22,3 +22,6 @@ openai==3.36.0
 tenacity==9.2.1
 numpy==2.4.6
 rank-bm25==0.2.2
+
+# --- fetch documents by URL (regex PDF-link scrape; no HTML parser dependency) ---
+requests==2.32.5

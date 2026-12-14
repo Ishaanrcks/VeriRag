@@ -31,12 +31,16 @@ key is never written to disk or logged.
 from __future__ import annotations
 
 import contextlib
+import ipaddress
 import logging
+import re
+import socket
 import sys
 import tempfile
 import threading
 import uuid
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
 logger = logging.getLogger("verirag.demo")
 
@@ -47,6 +51,7 @@ for _cand in (_REPO_ROOT / "src", Path.cwd() / "src"):
         sys.path.insert(0, str(_cand))
 
 import pymupdf  # noqa: E402
+import requests  # noqa: E402
 
 from verirag.config import SHARED_SESSION_ID, settings  # noqa: E402
 from verirag.eval.harness import configure_store  # noqa: E402
@@ -152,6 +157,156 @@ def ingest_upload(path: str, session_id: str):
     from verirag.ingest import ingest_file
     with _REQUEST_LOCK:
         return ingest_file(path, session_id=session_id)
+
+
+# ---------------------------------------------------------------------------
+# add a document by URL (arXiv abstract page, direct PDF link, or a page linking one)
+# ---------------------------------------------------------------------------
+# Generic on purpose: no email or other personal identifier in any request header.
+_URL_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; VeriRAG-Demo/1.0)"}
+_URL_TIMEOUT_S = 30
+_MAX_REDIRECTS = 5
+_MAX_PAGE_BYTES = 2 * 1024 * 1024
+_ARXIV_ABS_RE = re.compile(r"^/abs/(.+)$", re.IGNORECASE)
+_PDF_HREF_RE = re.compile(
+    r"""href\s*=\s*["']([^"'<>\s]+?\.pdf(?:\?[^"'<>\s]*)?)["']""", re.IGNORECASE)
+
+
+@contextlib.contextmanager
+def _network_errors():
+    """Map transport failures to visitor-facing messages."""
+    try:
+        yield
+    except DemoError:
+        raise
+    except requests.Timeout:
+        raise DemoError("That URL took too long.") from None
+    except requests.RequestException:
+        raise DemoError("Could not reach that URL.") from None
+
+
+def _require_public_host(url: str) -> None:
+    """Refuse non-http(s) URLs and hosts that resolve to a private, loopback or
+    link-local address: this server fetches visitor-supplied URLs, so it must not
+    be steerable at its own network. Checked on every redirect hop."""
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        raise DemoError("Could not reach that URL.")
+    try:
+        addrs = socket.getaddrinfo(parts.hostname, parts.port or 443, proto=socket.IPPROTO_TCP)
+    except socket.gaierror:
+        raise DemoError("Could not reach that URL.") from None
+    for *_, sockaddr in addrs:
+        ip = ipaddress.ip_address(sockaddr[0].split("%")[0])
+        if (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved
+                or ip.is_multicast or ip.is_unspecified):
+            raise DemoError("That URL is not allowed.")
+
+
+def _http_get(url: str) -> requests.Response:
+    """Streaming GET that follows redirects itself so each hop is host-checked."""
+    for _ in range(_MAX_REDIRECTS + 1):
+        _require_public_host(url)
+        resp = requests.get(url, headers=_URL_HEADERS, timeout=_URL_TIMEOUT_S,
+                            stream=True, allow_redirects=False)
+        location = resp.headers.get("Location")
+        if resp.status_code in (301, 302, 303, 307, 308) and location:
+            resp.close()
+            url = urljoin(url, location)
+            continue
+        return resp
+    raise DemoError("That URL redirected too many times.")
+
+
+def resolve_pdf_url(url: str) -> str:
+    """arXiv abstract -> its PDF; a .pdf URL unchanged; otherwise the first PDF
+    link found on the page."""
+    parts = urlparse(url)
+    host = (parts.hostname or "").lower()
+    if host in ("arxiv.org", "www.arxiv.org"):
+        match = _ARXIV_ABS_RE.match(parts.path)
+        if match:
+            return f"https://arxiv.org/pdf/{match.group(1)}"
+    if parts.path.lower().endswith(".pdf"):
+        return url
+
+    with _network_errors():
+        resp = _http_get(url)
+        try:
+            if "pdf" in resp.headers.get("Content-Type", "").lower():
+                return url  # the URL itself serves a PDF (e.g. /download?id=3)
+            body = b""
+            for chunk in resp.iter_content(64 * 1024):
+                body += chunk
+                if len(body) >= _MAX_PAGE_BYTES:
+                    break
+            page = body.decode(resp.encoding or "utf-8", errors="ignore")
+        finally:
+            resp.close()
+    link = _PDF_HREF_RE.search(page)
+    if not link:
+        raise DemoError("No PDF found at that URL. Paste a direct link to a PDF.")
+    return urljoin(url, link.group(1).replace("&amp;", "&"))
+
+
+def download_pdf(url: str, max_mb: float, name_hint: str = "") -> Path:
+    """Stream ``url`` to a temp .pdf and return its path. The temp file is deleted
+    on every failure path; the caller owns (and deletes) it on success."""
+    limit = int(max_mb * 1024 * 1024)
+    prefix = (re.sub(r"[^A-Za-z0-9._-]+", "_", name_hint).strip("._-")[:60] or "url") + "_"
+    tmp = tempfile.NamedTemporaryFile(prefix=prefix, suffix=".pdf", delete=False)
+    path = Path(tmp.name)
+    ok = False
+    try:
+        with tmp, _network_errors():
+            resp = _http_get(url)
+            try:
+                if resp.status_code >= 400:
+                    raise DemoError("Could not reach that URL.")
+                declared = resp.headers.get("Content-Length")
+                if declared and declared.isdigit() and int(declared) > limit:
+                    raise DemoError(f"That file is larger than {max_mb:g} MB.")
+                is_pdf_type = "pdf" in resp.headers.get("Content-Type", "").lower()
+                total = 0
+                first = True
+                for chunk in resp.iter_content(64 * 1024):
+                    if not chunk:
+                        continue
+                    if first:
+                        first = False
+                        if not (is_pdf_type or chunk.startswith(b"%PDF-")):
+                            raise DemoError("That URL did not return a PDF.")
+                    total += len(chunk)
+                    if total > limit:
+                        raise DemoError(f"That file is larger than {max_mb:g} MB.")
+                    tmp.write(chunk)
+                if total == 0:
+                    raise DemoError("That URL did not return a PDF.")
+            finally:
+                resp.close()
+        ok = True
+        return path
+    finally:
+        if not ok:
+            path.unlink(missing_ok=True)
+
+
+def ingest_from_url(url: str, session_id: str, max_mb: float, max_pages: int) -> str:
+    """Fetch a PDF by URL and ingest it into this visitor's session through the
+    same validation and ingest path as an upload. Returns the document name as it
+    appears in the corpus list."""
+    url = (url or "").strip()
+    if not re.match(r"^https?://", url, re.IGNORECASE):
+        url = "https://" + url
+    pdf_url = resolve_pdf_url(url)
+    last = urlparse(pdf_url).path.rstrip("/").rsplit("/", 1)[-1]
+    path = download_pdf(pdf_url, max_mb, name_hint=re.sub(r"\.pdf$", "", last, flags=re.IGNORECASE))
+    try:
+        validate_upload(str(path), max_mb, max_pages)
+        ingest_upload(str(path), session_id)  # takes _REQUEST_LOCK itself
+        return path.name
+    finally:
+        path.unlink(missing_ok=True)
 
 
 def list_corpus(session_id: str) -> list[dict]:
