@@ -167,7 +167,9 @@ _URL_HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; VeriRAG-Demo/1.0)"}
 _URL_TIMEOUT_S = 30
 _MAX_REDIRECTS = 5
 _MAX_PAGE_BYTES = 2 * 1024 * 1024
-_ARXIV_ABS_RE = re.compile(r"^/abs/(.+)$", re.IGNORECASE)
+# /abs/, /pdf/ or /html/ + an id (new "1706.03762" or old "hep-th/9901001", optional
+# vN suffix), optional trailing ".pdf" or "/". The id keeps its version.
+_ARXIV_PATH_RE = re.compile(r"^/(?:abs|pdf|html)/(.+?)(?:\.pdf)?/?$", re.IGNORECASE)
 _PDF_HREF_RE = re.compile(
     r"""href\s*=\s*["']([^"'<>\s]+?\.pdf(?:\?[^"'<>\s]*)?)["']""", re.IGNORECASE)
 
@@ -224,7 +226,7 @@ def resolve_pdf_url(url: str) -> str:
     parts = urlparse(url)
     host = (parts.hostname or "").lower()
     if host in ("arxiv.org", "www.arxiv.org"):
-        match = _ARXIV_ABS_RE.match(parts.path)
+        match = _ARXIV_PATH_RE.match(parts.path)
         if match:
             return f"https://arxiv.org/pdf/{match.group(1)}"
     if parts.path.lower().endswith(".pdf"):
