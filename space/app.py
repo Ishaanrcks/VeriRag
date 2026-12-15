@@ -326,6 +326,9 @@ def _trace_md(r) -> str:
     return "\n".join(lines)
 
 
+MAX_NOT_VERIFIED_SHOWN = 6   # rendered bullets under "Not verified"; the data keeps every claim
+
+
 def _missing_md(mf) -> str:
     """"Not verified" / "Missing from the documents" sections, each only when non-empty;
     nothing at all for a fully verified answer."""
@@ -335,7 +338,10 @@ def _missing_md(mf) -> str:
         return "\n".join(f"- {html.escape(i, quote=False)}" for i in items)
     parts = []
     if mf.unverified_claims:
-        parts.append("### Not verified\n\n" + bullets(mf.unverified_claims))
+        shown, hidden = mf.unverified_claims[:MAX_NOT_VERIFIED_SHOWN], len(mf.unverified_claims) - MAX_NOT_VERIFIED_SHOWN
+        # Display cap only: the full list stays on the MissingFacts object.
+        parts.append("### Not verified\n\n" + bullets(shown)
+                     + (f"\n\n...and {hidden} more not shown." if hidden > 0 else ""))
     if mf.missing_info:
         parts.append("### Missing from the documents\n\n" + bullets(mf.missing_info))
     return "\n\n".join(parts)

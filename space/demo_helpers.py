@@ -1041,7 +1041,12 @@ _REPORT_SYSTEM = (
     "rather than filling the gap.\n\n"
     "Citations: after each fact you use, copy the citation token that follows \"cite as:\" "
     "EXACTLY and write nothing else around it (for example {example}). Never invent "
-    "authors, years, titles or references, and do not write a reference list. {guide}"
+    "authors, years, titles or references, and do not write a reference list.\n\n"
+    "Every sentence must be SELF-CONTAINED, because each sentence is verified in isolation, "
+    "away from the sentences around it. Repeat the subject noun instead of using \"such\", "
+    "\"these\", \"those\", \"they\", \"it\", \"the former\", \"the latter\", or any other "
+    "back-reference to an earlier sentence or clause (write \"pre-release identifiers must not "
+    "be empty\", not \"such identifiers must not be empty\"). {guide}"
 )
 
 
@@ -1094,6 +1099,19 @@ _GAP_LANGUAGE_RE = re.compile(
     r"does not|do not|cannot|unable|nothing)\b", re.IGNORECASE)
 
 
+def _as_hypothesis(text: str) -> str:
+    """The form NLI should see. The checkpoint is extremely sensitive to terminal punctuation
+    (measured on real text: 0.97 for "Pre-release identifiers must not be empty." and 0.01 for
+    the same words without the full stop), and stripping a citation or splitting a compound
+    sentence can remove it, so every hypothesis is tidied to be a clean sentence."""
+    tidy = re.sub(r"\s+([,.;:!?])", r"\1", re.sub(r"\s+", " ", text)).strip(" ,;:")
+    if not tidy:
+        return tidy
+    if tidy[-1] not in ".!?":
+        tidy += "."
+    return tidy[0].upper() + tidy[1:]
+
+
 _GAP_LEAD_RE = re.compile(r"^(?:for|on|about|regarding|concerning|beyond|in|of|to|as)\b", re.IGNORECASE)
 
 
@@ -1110,7 +1128,7 @@ def _checkable(sentence: str) -> str | None:
                    # preposition; a hidden claim opens with a real clause and is still checked
                    or (sentence.lstrip().startswith("[INSUFFICIENT EVIDENCE]") and _GAP_LEAD_RE.match(clean))):
         return None
-    return clean
+    return _as_hypothesis(clean)
 
 
 def _token_set(text: str) -> set[str]:
@@ -1165,7 +1183,7 @@ def verify_report(report: str, facts: list[VerifiedFact]) -> str:
             # A sentence joining two facts ("X, and Y") scores poorly as ONE hypothesis even
             # when each half is grounded, so each clause is checked on its own and ALL of them
             # must pass: a single unsupported clause still flags the whole sentence.
-            clauses = [c for c in _CLAUSE_SPLIT_RE.split(check) if len(c.split()) >= 4] if check else []
+            clauses = [_as_hypothesis(c) for c in _CLAUSE_SPLIT_RE.split(check) if len(c.split()) >= 4] if check else []
             ok = check is None or all(supported(c) for c in (clauses if len(clauses) > 1 else [check]))
             # Every factual sentence must carry a citation: without one it cannot be traced to
             # a fact, even when the source text happens to entail it.

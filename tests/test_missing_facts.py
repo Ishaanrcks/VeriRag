@@ -140,3 +140,14 @@ def test_missing_info_reply_parsing(H, monkeypatch, raw, expected):
     monkeypatch.setattr(client, "chat_completion", lambda **k: raw)
     assert H._llm_missing_phrases("q", [], [], None) == expected
 
+
+def test_not_verified_list_is_capped_for_display_only(H, space_app):
+    claims = [f"Claim number {i}." for i in range(1, 17)]
+    facts = H.MissingFacts(claims, [], False)
+    rendered = space_app._missing_md(facts)
+    assert rendered.count("\n- ") == 6
+    assert "Claim number 6." in rendered and "Claim number 7." not in rendered
+    assert "...and 10 more not shown." in rendered
+    assert len(facts.unverified_claims) == 16          # the data is untouched
+    exactly_six = space_app._missing_md(H.MissingFacts(claims[:6], [], False))
+    assert "more not shown" not in exactly_six and exactly_six.count("\n- ") == 6

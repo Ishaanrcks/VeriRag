@@ -350,3 +350,80 @@ def test_clear_button_and_session_cleanup(H, demo, space_app, monkeypatch, two_f
 def test_session_id_is_a_per_session_callable_with_a_cleanup_callback(H, demo):
     states = [b for b in demo.blocks.values() if type(b).__name__ == "State" and getattr(b, "delete_callback", None)]
     assert any(callable(b.value) and b.delete_callback is H.cleanup_session for b in states)
+
+
+# =================================================================== self-contained sentences (anaphora)
+@pytest.fixture(scope="module")
+def prerelease_chunk():
+    """The real chunk of the demo's semantic-versioning spec that states the pre-release rules,
+    produced by the pipeline's own chunker (what Gate 2 grounded these facts on)."""
+    import re
+    from pathlib import Path
+
+    from langchain_core.documents import Document
+
+    from verirag.chunking.chunker import chunk_documents
+
+    text = Path(__file__).resolve().parent.parent.joinpath("demo_corpus", "semantic_versioning_spec.md").read_text()
+    chunks = chunk_documents([Document(page_content=text, metadata={
+        "doc_id": "x", "source_path": "semantic_versioning_spec.md", "format": "md", "content_type": "text", "page": None})])
+    return next(c.page_content for c in chunks if re.search(r"must not be empty", c.page_content, re.I))
+
+
+@pytest.fixture
+def prerelease_facts(H, prerelease_chunk):
+    return [fact(H, "Pre-release identifiers must not be empty.", prerelease_chunk),
+            fact(H, "Numeric pre-release identifiers must not include leading zeroes.", prerelease_chunk)]
+
+
+CITE = "(semantic_versioning_spec, n.d.)"
+
+
+def test_the_report_prompt_requires_self_contained_sentences(H, writer, two_facts):
+    writer.draft = f"MAJOR is incremented for incompatible API changes {CITE}."
+    H.generate_report(two_facts, "Abstract", "APA")
+    system = writer.messages[0]["content"]
+    assert "SELF-CONTAINED" in system and "verified in isolation" in system
+    for back_reference in ('"such"', '"these"', '"those"', '"they"', '"it"', '"the former"', '"the latter"'):
+        assert back_reference in system
+    assert "Use ONLY the facts provided." in system                    # the original constraints are all still there
+
+
+def test_an_anaphoric_back_reference_cannot_be_verified_in_isolation(H, prerelease_facts):
+    """The reported false positive. The facts ARE grounded; the sentence is flagged only because
+    "Such identifiers" has no antecedent once the sentence is checked on its own."""
+    sentence = (f"Such identifiers must not be empty {CITE}, and numeric pre-release identifiers "
+                f"must not include leading zeroes {CITE}.")
+    assert "[UNVERIFIED" in H.verify_report(sentence, prerelease_facts)
+    assert "[UNVERIFIED" in H.verify_report(f"Such identifiers must not be empty {CITE}.", prerelease_facts)
+
+
+def test_the_self_contained_rewrite_of_that_sentence_passes(H, prerelease_facts):
+    sentence = (f"Pre-release identifiers must not be empty {CITE}, and numeric pre-release identifiers "
+                f"must not include leading zeroes {CITE}.")
+    assert "[UNVERIFIED" not in H.verify_report(sentence, prerelease_facts)
+
+
+@pytest.mark.parametrize("label, sentence", [
+    ("framing sentence, uncited", "This document sets out the specification's rules for denoting pre-release versions."),
+    ("framing sentence, with a citation", f"This document sets out the specification's rules for denoting pre-release versions {CITE}."),
+    ("invented claim", f"Pre-release versions were introduced in version 2.0.0 of the specification {CITE}."),
+    ("invented detail", f"Pre-release identifiers may contain underscores and must be at least eight characters long {CITE}."),
+    ("compound with one invented clause",
+     f"Pre-release identifiers must not be empty {CITE}, and pre-release identifiers must be stored on the Moon {CITE}."),
+])
+def test_invented_content_is_still_flagged(H, prerelease_facts, label, sentence):
+    """Fixing the false positive must not weaken the check: this is what the pass exists for."""
+    assert "[UNVERIFIED" in H.verify_report(sentence, prerelease_facts), label
+
+
+def test_terminal_punctuation_never_decides_a_verdict(H, prerelease_facts):
+    """The NLI checkpoint scores 0.97 with a final full stop and 0.01 without. Citation stripping and
+    clause splitting remove it, so hypotheses are normalised to clean sentences first."""
+    assert H._as_hypothesis("pre-release identifiers must not be empty ,") == "Pre-release identifiers must not be empty."
+    assert H._as_hypothesis("  numeric identifiers  must not include leading zeroes . ") == \
+        "Numeric identifiers must not include leading zeroes."
+    assert H._as_hypothesis("") == ""
+    no_final_stop = f"Pre-release identifiers must not be empty {CITE}"
+    assert "[UNVERIFIED" not in H.verify_report(no_final_stop, prerelease_facts)
+
