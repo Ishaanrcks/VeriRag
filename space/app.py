@@ -376,6 +376,27 @@ def _sugg_updates(acc, status="", papers=()):
     return [acc, status, *mds, *btns, list(papers)]
 
 
+NO_FACTS_MSG = "No verified facts yet - ask a few questions first."
+
+
+def _facts_md(session_id) -> str:
+    facts = H.get_verified_facts(session_id)
+    if not facts:
+        return NO_FACTS_MSG
+    by_doc: dict[str, list] = {}
+    for f in facts:
+        by_doc.setdefault(f.source_doc, []).append(f)
+    esc = lambda t: html.escape(str(t), quote=False)  # noqa: E731
+    lines = [f"**{len(facts)} verified fact{'' if len(facts) == 1 else 's'} from "
+             f"{len(by_doc)} document{'' if len(by_doc) == 1 else 's'}**"]
+    for doc, items in by_doc.items():
+        lines.append(f"\n**{esc(doc)}**")
+        for f in items:
+            where = f" (p. {f.page})" if f.page is not None else ""
+            lines.append(f"- {esc(f.claim)}{where}")
+    return "\n".join(lines)
+
+
 def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
     """Streaming handler. Yields (status, answer, sources, trace, pipelog_md, free_used, missing_facts).
 
@@ -390,6 +411,10 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
 
     free_used = int(free_used or 0)
     byo_key = (byo_key or "").strip()
+    if not H.valid_session(session_id):
+        yield ("[!] Your session is not ready yet. Reload the page and try again.", "", "", "",
+               "Run a query to see the pipeline trace.", free_used, None)
+        return
     try:
         question = H.validate_question(question, MAX_QUESTION_CHARS)
     except DemoError as e:
@@ -461,6 +486,11 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
             answer_md = f"{answer_md}\n\n{extra}"
     status = "[OK] Done" + (f" · {FREE_QUERIES - free_used} free queries left" if use_backend else "")
     full_log = _pipelog_md(list(getattr(result, "pipeline_log", None) or []))
+    try:
+        added = H.record_verified_facts(result, question, session_id)
+        log(f"verified facts recorded: {added} new")
+    except Exception as e:  # noqa: BLE001 - collecting facts must never cost the visitor the answer
+        log(f"record_verified_facts failed: {e}")
     log(f"done: outcome={getattr(result,'outcome',None)}")
     yield (status, answer_md, sources_md, _trace_md(result), full_log, free_used, missing)
 
@@ -589,7 +619,10 @@ code, pre { font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace !i
 
 def build_demo() -> gr.Blocks:
     with gr.Blocks(title="VeriRAG", theme=gr.themes.Soft(), fill_width=True, css=_CSS) as demo:
-        session_id = gr.State(value=H.new_session_id())
+        # A CALLABLE value is evaluated per session on load; a plain value is evaluated once at
+        # build time and would give every visitor the same id (shared uploads and facts).
+        # delete_callback runs cleanup_session when the session's state is released.
+        session_id = gr.State(value=H.new_session_id, delete_callback=H.cleanup_session)
         # MissingFacts of the latest answer (None until a query finishes); Part 3 reads it.
         missing_state = gr.State(value=None)
         suggest_state = gr.State(value=[])    # this session's PaperSuggestion list
@@ -659,6 +692,24 @@ def build_demo() -> gr.Blocks:
                             trace = gr.Markdown()
                     with gr.Tab("Pipeline Log"):
                         pipelog_md = gr.Markdown("Run a query to see the pipeline trace.")
+                    with gr.Tab("Report") as report_tab:
+                        gr.Markdown("_Every sentence is written from the verified facts below only, "
+                                    "then re-checked against their source text; anything it cannot "
+                                    "support is marked [UNVERIFIED]._")
+                        facts_md = gr.Markdown(NO_FACTS_MSG)
+                        with gr.Row():
+                            section_dd = gr.Dropdown(H.SECTION_TYPES, value=H.SECTION_TYPES[0],
+                                                     label="Section type")
+                            style_dd = gr.Dropdown(H.CITATION_STYLES, value=H.CITATION_STYLES[0],
+                                                   label="Citation style")
+                        custom_tb = gr.Textbox(label="Custom structure (optional)", lines=3,
+                                               placeholder="e.g. Background -> Gap -> Our approach -> Results")
+                        with gr.Row():
+                            gen_btn = gr.Button("Generate report", variant="primary")
+                            clear_facts_btn = gr.Button("Clear collected facts")
+                        report_status = gr.Markdown()
+                        report_md = gr.Markdown()
+                        report_file = gr.File(label="Download report (.md)", interactive=False)
 
         # ---- wiring ----
         def _free_banner(used):
@@ -754,11 +805,56 @@ def build_demo() -> gr.Blocks:
                       outputs=[sugg_status, btn]).then(
                 _corpus_md, inputs=session_id, outputs=corpus_md)
 
+        def _generate(section, style, custom, byo_key, session_id):
+            """Report tab. No facts -> a message and no model call. One DeepSeek call on the
+            visitor's key or one unit of the shared daily budget; the verification pass is
+            local NLI and costs nothing."""
+            facts = H.get_verified_facts(session_id)
+            if not facts:
+                yield NO_FACTS_MSG, "", None
+                return
+            byo_key = (byo_key or "").strip()
+            if not byo_key and not _budget_allows():
+                yield ("[i] Report generation is paused: the shared daily budget is used up. "
+                       "Add your own key to use it.", "", None)
+                return
+            yield "Generating the report, then verifying every sentence against the sources...", "", None
+            if not byo_key:
+                _budget_consume()
+            try:
+                report, bibliography = H.generate_report(facts, section, style, custom,
+                                                         byo_key or None)
+            except DemoError as e:
+                yield f"[!] {e}", "", None
+                return
+            except Exception as e:  # noqa: BLE001
+                yield f"[!] {H._friendly(e)}", "", None
+                return
+            full = report + (f"\n\n### References\n\n{bibliography}" if bibliography else "")
+            flagged = report.count("[UNVERIFIED:")
+            note = (f"{flagged} sentence{'' if flagged == 1 else 's'} could not be verified against "
+                    f"the source text and {'is' if flagged == 1 else 'are'} marked [UNVERIFIED]." if flagged
+                    else "Every sentence passed the final verification against the source text.")
+            yield (f"[ok] {section} ({style}) built from {len(facts)} verified fact"
+                   f"{'' if len(facts) == 1 else 's'}. {note}", full,
+                   H.write_report_file(session_id, full))
+
+        def _clear_facts(session_id):
+            H.clear_verified_facts(session_id)
+            return NO_FACTS_MSG, "", "", None
+
+        gen_btn.click(_generate, inputs=[section_dd, style_dd, custom_tb, byo_key, session_id],
+                      outputs=[report_status, report_md, report_file])
+        clear_facts_btn.click(_clear_facts, inputs=session_id,
+                              outputs=[facts_md, report_status, report_md, report_file])
+        report_tab.select(_facts_md, inputs=session_id, outputs=facts_md)
+
         def _after_ask(ev):
             ev.then(_idle, outputs=[stop_btn, ask_btn]).then(
                 _free_banner, inputs=free_used, outputs=free_md)
             # Separate step: the answer is already on screen, the ArXiv search never blocks it.
             ev.then(_suggest, inputs=[missing_state, byo_key], outputs=_sugg_outputs)
+            ev.then(_facts_md, inputs=session_id, outputs=facts_md)
 
         run = (ask_btn.click(_running, outputs=[stop_btn, ask_btn])
                .then(_clear_sugg, outputs=_sugg_outputs)
