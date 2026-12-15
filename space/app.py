@@ -341,6 +341,41 @@ def _missing_md(mf) -> str:
     return "\n\n".join(parts)
 
 
+MAX_SUGGESTIONS = 5   # fixed component pairs in the "Papers that might fill the gaps" accordion
+_SUGG_LABEL = "Papers that might fill the gaps"
+
+
+def _dedupe_why(answer_md: str, why: str) -> str:
+    """For abstained_ungrounded: the "Why" text lists the same claims as the "Not
+    verified" section, so keep its first sentence and point at that section."""
+    head = why.split("\n- ")[0]
+    if head == why:
+        return answer_md
+    head = head.replace("These claims could not be verified against the sources:",
+                        "The claims that could not be verified are listed under "
+                        "**Not verified** below.")
+    return answer_md.replace(why, head, 1)
+
+
+def _paper_md(p) -> str:
+    esc = lambda t: html.escape(str(t), quote=False)  # noqa: E731
+    return (f"**{esc(p.title)}** ({esc(p.year)}) - {esc(p.authors)}\n\n{esc(p.reason)}\n\n"
+            f"*{esc(p.abstract_snippet)}...*\n\n[View on ArXiv]({p.arxiv_url})")
+
+
+def _sugg_updates(acc, status="", papers=()):
+    """Values for [accordion, status, 5 markdown, 5 buttons, suggestions state]."""
+    mds, btns = [], []
+    for i in range(MAX_SUGGESTIONS):
+        if i < len(papers):
+            mds.append(gr.update(value=_paper_md(papers[i]), visible=True))
+            btns.append(gr.update(value="Add to corpus", interactive=True, visible=True))
+        else:
+            mds.append(gr.update(value="", visible=False))
+            btns.append(gr.update(visible=False))
+    return [acc, status, *mds, *btns, list(papers)]
+
+
 def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
     """Streaming handler. Yields (status, answer, sources, trace, pipelog_md, free_used, missing_facts).
 
@@ -418,6 +453,9 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
         log(f"missing-facts failed: {e}")
         missing = None
     if missing is not None:
+        if (getattr(result, "outcome", "") == "abstained_ungrounded"
+                and missing.unverified_claims and getattr(result, "abstention_reason", None)):
+            answer_md = _dedupe_why(answer_md, result.abstention_reason)
         extra = _missing_md(missing)
         if extra:
             answer_md = f"{answer_md}\n\n{extra}"
@@ -554,6 +592,7 @@ def build_demo() -> gr.Blocks:
         session_id = gr.State(value=H.new_session_id())
         # MissingFacts of the latest answer (None until a query finishes); Part 3 reads it.
         missing_state = gr.State(value=None)
+        suggest_state = gr.State(value=[])    # this session's PaperSuggestion list
         free_used = gr.BrowserState(0, storage_key="verirag_free_used")
 
         gr.Markdown(NOTICE)
@@ -610,6 +649,12 @@ def build_demo() -> gr.Blocks:
                         status = gr.Markdown()
                         answer = gr.Markdown()
                         sources = gr.Markdown()
+                        with gr.Accordion(_SUGG_LABEL, open=False, visible=False) as sugg_acc:
+                            sugg_status = gr.Markdown()
+                            sugg_md, sugg_btn = [], []
+                            for _ in range(MAX_SUGGESTIONS):   # Gradio needs fixed components
+                                sugg_md.append(gr.Markdown(visible=False))
+                                sugg_btn.append(gr.Button("Add to corpus", size="sm", visible=False))
                         with gr.Accordion("Show reasoning trace", open=False):
                             trace = gr.Markdown()
                     with gr.Tab("Pipeline Log"):
@@ -653,15 +698,77 @@ def build_demo() -> gr.Blocks:
             outputs=[status, answer, sources, trace, pipelog_md, free_used, missing_state],
             concurrency_limit=1,
         )
+        _sugg_outputs = [sugg_acc, sugg_status, *sugg_md, *sugg_btn, suggest_state]
+
+        def _clear_sugg():
+            return _sugg_updates(gr.update(visible=False, label=_SUGG_LABEL))
+
+        def _suggest(missing, byo_key):
+            """Runs AFTER the answer has rendered. Two DeepSeek calls + one ArXiv query,
+            only for a genuine coverage gap, on the visitor's key or the shared budget."""
+            if missing is None or missing.is_complete or not missing.coverage_gap:
+                yield _clear_sugg()
+                return
+            byo_key = (byo_key or "").strip()
+            if not byo_key and not _budget_allows():
+                yield _sugg_updates(
+                    gr.update(visible=True, label=_SUGG_LABEL, open=False),
+                    "[i] Paper suggestions are paused: the shared daily budget is used up. "
+                    "Add your own key to use them.")
+                return
+            yield _sugg_updates(
+                gr.update(visible=True, label=f"{_SUGG_LABEL} (searching...)", open=False),
+                "Searching ArXiv...")
+            if not byo_key:
+                _budget_consume()
+            try:
+                papers = H.suggest_papers(missing, missing.question, byo_key or None,
+                                          max_results=MAX_SUGGESTIONS)
+            except Exception as e:  # noqa: BLE001 - suggestions must never break the page
+                print(f"[suggest] failed: {e}", file=__import__("sys").stderr, flush=True)
+                papers = []
+            if not papers:
+                yield _clear_sugg()
+                return
+            yield _sugg_updates(
+                gr.update(visible=True, label=f"{_SUGG_LABEL} ({len(papers)})", open=False),
+                "", papers)
+
+        def _make_add(i):
+            def _add(papers, session_id):
+                if i >= len(papers or []):
+                    return "[!] That suggestion is no longer available.", gr.update()
+                paper = papers[i]
+                try:
+                    H.ingest_from_url(paper.pdf_url, session_id, MAX_PDF_MB, MAX_PDF_PAGES)
+                except DemoError as e:
+                    return f"[!] {e}", gr.update()
+                except Exception as e:  # noqa: BLE001
+                    return f"[!] {H._friendly(e)}", gr.update()
+                return (f"[ok] Added {paper.title}. Re-ask your question to use it.",
+                        gr.update(value="Added", interactive=False))
+            return _add
+
+        for i, btn in enumerate(sugg_btn):
+            btn.click(_make_add(i), inputs=[suggest_state, session_id],
+                      outputs=[sugg_status, btn]).then(
+                _corpus_md, inputs=session_id, outputs=corpus_md)
+
+        def _after_ask(ev):
+            ev.then(_idle, outputs=[stop_btn, ask_btn]).then(
+                _free_banner, inputs=free_used, outputs=free_md)
+            # Separate step: the answer is already on screen, the ArXiv search never blocks it.
+            ev.then(_suggest, inputs=[missing_state, byo_key], outputs=_sugg_outputs)
+
         run = (ask_btn.click(_running, outputs=[stop_btn, ask_btn])
+               .then(_clear_sugg, outputs=_sugg_outputs)
                .then(ask, **_ask_io))
-        run.then(_idle, outputs=[stop_btn, ask_btn]).then(
-            _free_banner, inputs=free_used, outputs=free_md)
+        _after_ask(run)
 
         srun = (question.submit(_running, outputs=[stop_btn, ask_btn])
+                .then(_clear_sugg, outputs=_sugg_outputs)
                 .then(ask, **_ask_io))
-        srun.then(_idle, outputs=[stop_btn, ask_btn]).then(
-            _free_banner, inputs=free_used, outputs=free_md)
+        _after_ask(srun)
 
         # Stop cancels whichever generator is running, resets the status, re-idles.
         stop_btn.click(lambda: "[stopped] Query cancelled.", outputs=status,

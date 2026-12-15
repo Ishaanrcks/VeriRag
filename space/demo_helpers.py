@@ -39,7 +39,9 @@ import socket
 import sys
 import tempfile
 import threading
+import time
 import uuid
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -535,6 +537,10 @@ class MissingFacts:
     unverified_claims: list[str] = field(default_factory=list)  # asserted, not grounded
     missing_info: list[str] = field(default_factory=list)       # what the documents lack
     is_complete: bool = True                                    # nothing missing
+    # True only for a genuine coverage gap: Gate 1 found nothing relevant to the
+    # question (see extract_missing_facts). Gate 2 failures never set it.
+    coverage_gap: bool = False
+    question: str = ""                                          # the question asked
 
 
 def _absence_phrase(claim_text: str) -> str | None:
@@ -624,7 +630,7 @@ def extract_missing_facts(result, question: str = "", user_key: str | None = Non
                       and not getattr(result, "abstained", False))
 
     if fully_verified and not unverified:
-        facts = MissingFacts([], [], True)
+        facts = MissingFacts([], [], True, question=question)
     else:
         absence = [c.claim_text for c in claims if c.verdict == _ABSENCE_LABEL]
         phrases = _dedupe(p for p in (_absence_phrase(t) for t in absence) if p)[:_MAX_MISSING]
@@ -637,8 +643,211 @@ def extract_missing_facts(result, question: str = "", user_key: str | None = Non
             phrases = [_gate1_detail(getattr(result, "abstention_reason", None))
                        if getattr(result, "outcome", "") == "abstained_insufficient"
                        else "Support for the claims listed above"]
-        facts = MissingFacts(unverified, phrases[:_MAX_MISSING], False)
+        # A genuine coverage gap is Gate 1 declining because NOTHING relevant was
+        # retrieved (decision_path "threshold_low"). Everything else is not one:
+        # abstained_ungrounded / partial are Gate 2 failing to ground content that WAS
+        # retrieved, and a Gate 1 "llm_escalation" decline is the borderline judge,
+        # which has been measured wrongly declining answerable questions.
+        gate1 = getattr(result, "gate1_verdict", None)
+        gap = (getattr(result, "outcome", "") == "abstained_insufficient"
+               and getattr(gate1, "decision_path", None) == "threshold_low")
+        facts = MissingFacts(unverified, phrases[:_MAX_MISSING], False,
+                             coverage_gap=gap, question=question)
 
     with contextlib.suppress(Exception):
         result._missing_facts = facts
     return facts
+
+
+# ---------------------------------------------------------------------------
+# ArXiv suggestions for a genuine coverage gap
+# ---------------------------------------------------------------------------
+# Uses the ArXiv Atom API through requests rather than the `arxiv` package: the package
+# sets no request timeout and sleeps between pages, so a stalled call could hang the
+# suggestion step. Separate from, and not a replacement for, the pipeline's
+# fetch_external web-search path.
+_ARXIV_API = "https://export.arxiv.org/api/query"
+_ARXIV_TIMEOUT_S = 15
+_ARXIV_MIN_INTERVAL_S = 3.0          # ArXiv asks for at most one request per 3 seconds
+_arxiv_lock = threading.Lock()
+_arxiv_last_call = [0.0]
+_ATOM = {"a": "http://www.w3.org/2005/Atom"}
+
+_SEARCH_STRING_PROMPT = """\
+A question could not be answered because the documents lack some information.
+
+Question: {question}
+
+Information the documents lack:
+{missing}
+
+Write ONE ArXiv search query of 3 to 8 words that would find papers containing that \
+information. Use specific technical terms only: no quotes, no operators, no author \
+names. Reply with the query on a single line and nothing else."""
+
+_PAPER_REASON_PROMPT = """\
+A question could not be answered because the documents lack some information. \
+Below are candidate ArXiv papers.
+
+Question: {question}
+
+Information the documents lack:
+{missing}
+
+Candidate papers:
+{papers}
+
+For each paper whose abstract clearly indicates it contains information for at least \
+one of the gaps above, write one sentence (at most 25 words) naming WHICH specific gap \
+it fills. Omit every paper that fills none. Reply with ONLY a JSON array of objects \
+shaped like {{"paper": <number>, "reason": "<sentence>"}}, or [] if none qualify. \
+No markdown, no commentary."""
+
+
+@dataclass
+class PaperSuggestion:
+    title: str
+    authors: str
+    year: str
+    abstract_snippet: str
+    arxiv_url: str
+    pdf_url: str
+    reason: str
+
+
+def _deepseek_text(prompt: str, max_tokens: int, user_key: str | None) -> str | None:
+    """One DeepSeek call under the request lock and the visitor's key context."""
+    from verirag.llm.client import chat_completion
+    with _REQUEST_LOCK, _key_context(user_key):
+        return chat_completion(messages=[{"role": "user", "content": prompt}],
+                               temperature=0.0, max_tokens=max_tokens)
+
+
+def _clean_search_string(raw: str | None) -> str | None:
+    """First line of the model reply as 3-8 plain words, or None."""
+    if not raw:
+        return None
+    line = next((l for l in raw.strip().splitlines() if l.strip()), "")
+    line = re.sub(r"^(?:arxiv\s*)?(?:search\s*)?(?:query)?\s*:\s*", "", line.strip(), flags=re.IGNORECASE)
+    words = re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]*", line)[:8]
+    return " ".join(words) if len(words) >= 2 else None
+
+
+def _arxiv_request(search_query: str, max_results: int) -> list[dict]:
+    """One polite, time-limited ArXiv Atom query, relevance-sorted."""
+    with _arxiv_lock:
+        wait = _ARXIV_MIN_INTERVAL_S - (time.monotonic() - _arxiv_last_call[0])
+        if wait > 0:
+            time.sleep(wait)
+        try:
+            resp = requests.get(
+                _ARXIV_API, headers=_URL_HEADERS, timeout=_ARXIV_TIMEOUT_S,
+                params={"search_query": search_query, "start": 0, "max_results": max_results,
+                        "sortBy": "relevance", "sortOrder": "descending"})
+        finally:
+            _arxiv_last_call[0] = time.monotonic()
+    if resp.status_code != 200:
+        raise RuntimeError(f"ArXiv API returned HTTP {resp.status_code}")
+    out = []
+    for entry in ET.fromstring(resp.content).findall("a:entry", _ATOM):
+        abs_url = (entry.findtext("a:id", "", _ATOM) or "").strip().replace("http://", "https://")
+        arxiv_id = abs_url.split("/abs/", 1)[-1] if "/abs/" in abs_url else ""
+        title = re.sub(r"\s+", " ", entry.findtext("a:title", "", _ATOM) or "").strip()
+        if not arxiv_id or not title:
+            continue
+        names = [re.sub(r"\s+", " ", a.findtext("a:name", "", _ATOM) or "").strip()
+                 for a in entry.findall("a:author", _ATOM)]
+        names = [n for n in names if n]
+        out.append(dict(
+            title=title,
+            authors=", ".join(names[:3]) + (" et al." if len(names) > 3 else ""),
+            year=(entry.findtext("a:published", "", _ATOM) or "")[:4],
+            abstract=re.sub(r"\s+", " ", entry.findtext("a:summary", "", _ATOM) or "").strip(),
+            arxiv_url=abs_url, pdf_url=f"https://arxiv.org/pdf/{arxiv_id}",
+        ))
+    return out
+
+
+def _arxiv_search(words: str, max_results: int) -> list[dict]:
+    """Terms ANDed first (most precise). If that yields fewer candidates than asked
+    for -- an AND over 5-6 terms often matches one or two odd papers -- top up from an
+    ORed query. AND hits stay first; the caller's reason step drops irrelevant ones."""
+    terms = words.split()
+    found = _arxiv_request(" AND ".join(f"all:{t}" for t in terms), max_results)
+    if len(found) < max_results and len(terms) > 2:
+        seen = {c["arxiv_url"] for c in found}
+        for c in _arxiv_request(" OR ".join(f"all:{t}" for t in terms[:6]), max_results):
+            if c["arxiv_url"] not in seen:
+                seen.add(c["arxiv_url"])
+                found.append(c)
+        found = found[:max_results]
+    return found
+
+
+def _snippet(text: str, limit: int = 220) -> str:
+    if len(text) <= limit:
+        return text.rstrip(" .")
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:.")
+
+
+def _parse_reasons(raw: str | None, n_candidates: int) -> dict[int, str]:
+    """{1-based paper number: one-sentence reason} from the model's JSON reply."""
+    if not raw:
+        return {}
+    start, end = raw.find("["), raw.rfind("]")
+    if start == -1 or end <= start:
+        return {}
+    try:
+        items = json.loads(raw[start:end + 1])
+    except json.JSONDecodeError:
+        return {}
+    out: dict[int, str] = {}
+    for item in items if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        num, reason = item.get("paper"), str(item.get("reason") or "").strip()
+        if isinstance(num, int) and 1 <= num <= n_candidates and reason and num not in out:
+            out[num] = reason
+    return out
+
+
+def suggest_papers(missing: MissingFacts, question: str = "", user_key: str | None = None,
+                   max_results: int = 5) -> list[PaperSuggestion]:
+    """Real ArXiv papers that would fill a genuine coverage gap, each with a reason.
+
+    Returns [] for a complete answer, for anything that is not a genuine coverage gap
+    (Gate 2 failing to ground retrieved content, or a borderline Gate 1 judge call --
+    the information may already be in the corpus), and on ANY failure. Costs two
+    DeepSeek calls (search string, then one batched reason call); the caller applies
+    the budget.
+    """
+    if missing is None or missing.is_complete:
+        return []
+    if not (missing.coverage_gap and missing.missing_info):
+        return []
+    question = question or missing.question
+    gaps = "\n".join(f"- {g}" for g in missing.missing_info)
+    try:
+        query = _clean_search_string(_deepseek_text(
+            _SEARCH_STRING_PROMPT.format(question=question or "(not recorded)", missing=gaps),
+            40, user_key))
+        if not query:
+            return []
+        candidates = _arxiv_search(query, 2 * max_results)
+        if not candidates:
+            return []
+        listing = "\n".join(f"[{i}] {c['title']}\n    {c['abstract'][:600]}"
+                            for i, c in enumerate(candidates, 1))
+        reasons = _parse_reasons(_deepseek_text(
+            _PAPER_REASON_PROMPT.format(question=question or "(not recorded)", missing=gaps,
+                                        papers=listing), 600, user_key), len(candidates))
+    except Exception as exc:  # noqa: BLE001 - ArXiv, network or quota: show nothing, never crash
+        logger.warning("paper suggestion failed: %s", exc)
+        return []
+    suggestions = [
+        PaperSuggestion(title=c["title"], authors=c["authors"], year=c["year"],
+                        abstract_snippet=_snippet(c["abstract"]), arxiv_url=c["arxiv_url"],
+                        pdf_url=c["pdf_url"], reason=reasons[i])
+        for i, c in enumerate(candidates, 1) if i in reasons
+    ]
+    return suggestions[:max_results]
