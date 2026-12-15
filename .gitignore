@@ -51,3 +51,6 @@ dist/
 
 # Transient per-run eval checkpoints under the results subdir
 eval_results/results/*_PARTIAL.json
+
+# Claude Code local state
+.claude/
