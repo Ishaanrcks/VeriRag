@@ -22,3 +22,17 @@ openai==3.36.0
 tenacity==9.2.1
 numpy==2.4.6
 rank-bm25==0.2.2
+
+# --- fetch documents by URL (regex PDF-link scrape; no HTML parser dependency) ---
+requests==2.32.5
+
+# --- imported by the pipeline but missing here before: a fresh install crashed on startup with
+# --- "No module named 'docx'" (verirag.loaders.office). Pins are copied from the root requirements.txt.
+python-docx==1.2.0
+python-pptx==1.0.2
+tavily-python==0.8.5
+tiktoken==0.14.0
+# langsmith is deliberately NOT pinned: langchain-core already requires it, and the root pin
+# (0.14.11) needs websockets>=15 while gradio-client 1.7.0 needs websockets<15, so pinning it
+# here makes `pip install -r` fail with ResolutionImpossible. Unpinned, pip resolves a
+# compatible release (0.8.5 at the time of writing).

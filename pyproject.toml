@@ -20,3 +20,8 @@ verirag = ["eval/*.md"]
 
 [tool.setuptools.dynamic]
 dependencies = { file = ["requirements.txt"] }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# src/ is the verirag package; space/ holds the demo's app.py and demo_helpers.py.
+pythonpath = ["src", "space"]

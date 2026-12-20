@@ -118,6 +118,18 @@ def _corpus_md(session_id: str) -> str:
     return "\n".join(lines)
 
 
+def _ingest_url(url, session_id):
+    if not (url or "").strip():
+        return "[!] Paste a URL first."
+    try:
+        name = H.ingest_from_url(url, session_id, MAX_PDF_MB, MAX_PDF_PAGES)
+    except DemoError as e:
+        return f"[!] {e}"
+    except Exception as e:  # noqa: BLE001
+        return f"[!] {H._friendly(e)}"
+    return f"[ok] Added **{name}** to your corpus."
+
+
 def _ingest(files, session_id):
     if not files:
         return "Nothing to ingest.", _corpus_md(session_id)
@@ -314,8 +326,85 @@ def _trace_md(r) -> str:
     return "\n".join(lines)
 
 
+MAX_NOT_VERIFIED_SHOWN = 6   # rendered bullets under "Not verified"; the data keeps every claim
+
+
+def _missing_md(mf) -> str:
+    """"Not verified" / "Missing from the documents" sections, each only when non-empty;
+    nothing at all for a fully verified answer."""
+    if mf is None or mf.is_complete:
+        return ""
+    def bullets(items):
+        return "\n".join(f"- {html.escape(i, quote=False)}" for i in items)
+    parts = []
+    if mf.unverified_claims:
+        shown, hidden = mf.unverified_claims[:MAX_NOT_VERIFIED_SHOWN], len(mf.unverified_claims) - MAX_NOT_VERIFIED_SHOWN
+        # Display cap only: the full list stays on the MissingFacts object.
+        parts.append("### Not verified\n\n" + bullets(shown)
+                     + (f"\n\n...and {hidden} more not shown." if hidden > 0 else ""))
+    if mf.missing_info:
+        parts.append("### Missing from the documents\n\n" + bullets(mf.missing_info))
+    return "\n\n".join(parts)
+
+
+MAX_SUGGESTIONS = 5   # fixed component pairs in the "Papers that might fill the gaps" accordion
+_SUGG_LABEL = "Papers that might fill the gaps"
+
+
+def _dedupe_why(answer_md: str, why: str) -> str:
+    """For abstained_ungrounded: the "Why" text lists the same claims as the "Not
+    verified" section, so keep its first sentence and point at that section."""
+    head = why.split("\n- ")[0]
+    if head == why:
+        return answer_md
+    head = head.replace("These claims could not be verified against the sources:",
+                        "The claims that could not be verified are listed under "
+                        "**Not verified** below.")
+    return answer_md.replace(why, head, 1)
+
+
+def _paper_md(p) -> str:
+    esc = lambda t: html.escape(str(t), quote=False)  # noqa: E731
+    return (f"**{esc(p.title)}** ({esc(p.year)}) - {esc(p.authors)}\n\n{esc(p.reason)}\n\n"
+            f"*{esc(p.abstract_snippet)}...*\n\n[View on ArXiv]({p.arxiv_url})")
+
+
+def _sugg_updates(acc, status="", papers=()):
+    """Values for [accordion, status, 5 markdown, 5 buttons, suggestions state]."""
+    mds, btns = [], []
+    for i in range(MAX_SUGGESTIONS):
+        if i < len(papers):
+            mds.append(gr.update(value=_paper_md(papers[i]), visible=True))
+            btns.append(gr.update(value="Add to corpus", interactive=True, visible=True))
+        else:
+            mds.append(gr.update(value="", visible=False))
+            btns.append(gr.update(visible=False))
+    return [acc, status, *mds, *btns, list(papers)]
+
+
+NO_FACTS_MSG = "No verified facts yet - ask a few questions first."
+
+
+def _facts_md(session_id) -> str:
+    facts = H.get_verified_facts(session_id)
+    if not facts:
+        return NO_FACTS_MSG
+    by_doc: dict[str, list] = {}
+    for f in facts:
+        by_doc.setdefault(f.source_doc, []).append(f)
+    esc = lambda t: html.escape(str(t), quote=False)  # noqa: E731
+    lines = [f"**{len(facts)} verified fact{'' if len(facts) == 1 else 's'} from "
+             f"{len(by_doc)} document{'' if len(by_doc) == 1 else 's'}**"]
+    for doc, items in by_doc.items():
+        lines.append(f"\n**{esc(doc)}**")
+        for f in items:
+            where = f" (p. {f.page})" if f.page is not None else ""
+            lines.append(f"- {esc(f.claim)}{where}")
+    return "\n".join(lines)
+
+
 def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
-    """Streaming handler. Yields (status, answer, sources, trace, pipelog_md, free_used).
+    """Streaming handler. Yields (status, answer, sources, trace, pipelog_md, free_used, missing_facts).
 
     Each pipeline step updates the status AND the live Pipeline Log in real time;
     the final yield replaces the live log with the full formatted tables. Gradio
@@ -328,10 +417,14 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
 
     free_used = int(free_used or 0)
     byo_key = (byo_key or "").strip()
+    if not H.valid_session(session_id):
+        yield ("[!] Your session is not ready yet. Reload the page and try again.", "", "", "",
+               "Run a query to see the pipeline trace.", free_used, None)
+        return
     try:
         question = H.validate_question(question, MAX_QUESTION_CHARS)
     except DemoError as e:
-        yield (f"[!] {e}", "", "", "", "Run a query to see the pipeline trace.", free_used)
+        yield (f"[!] {e}", "", "", "", "Run a query to see the pipeline trace.", free_used, None)
         return
 
     visitor_free = free_used < FREE_QUERIES
@@ -341,7 +434,7 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
                if not _budget_allows() else f"You've used your {FREE_QUERIES} free demo queries.")
         yield (f"[key] {why} Paste your own DeepSeek API key below to continue — used "
                "only for your session, never stored.", "", "", "",
-               "Run a query to see the pipeline trace.", free_used)
+               "Run a query to see the pipeline trace.", free_used, None)
         return
     user_key = None if use_backend else byo_key
 
@@ -356,18 +449,18 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
         if kind == "step":
             log(f"step: {payload}")
             live_log.append(f"**{payload}**")
-            yield ("[running] Thinking...", "", "", "", "\n\n".join(live_log), free_used)
+            yield ("[running] Thinking...", "", "", "", "\n\n".join(live_log), free_used, None)
         elif kind == "__quota__":
             msg = ("[blocked] **API limit reached on your key.** Wait a moment and try again, or "
                    "use a different key." if payload else
                    "[blocked] **The demo is experiencing high traffic** and has hit its API quota. "
                    "Try again in a few minutes, or enter your own DeepSeek API key.")
             log("quota")
-            yield (msg, "", "", "", "\n\n".join(live_log), free_used)
+            yield (msg, "", "", "", "\n\n".join(live_log), free_used, None)
             return
         elif kind == "__error__":
             log(f"error: {payload}")
-            yield (f"[!] Query failed: {payload}", "", "", "", "\n\n".join(live_log), free_used)
+            yield (f"[!] Query failed: {payload}", "", "", "", "\n\n".join(live_log), free_used, None)
             return
         elif kind == "__result__":
             result = payload
@@ -375,17 +468,37 @@ def ask(question, pdf_format, corpus_only, free_used, byo_key, session_id):
     if result is None:
         log("no result")
         yield ("[!] Query failed: no result produced.", "", "", "",
-               "\n\n".join(live_log), free_used)
+               "\n\n".join(live_log), free_used, None)
         return
 
     if use_backend:
         _budget_consume()
         free_used += 1
     answer_md, sources_md = _render_result(question, result)
+    try:
+        # We only get here with budget (backend path) or the visitor's own key, so
+        # the one-call fallback for missing_info is allowed; it is cached on result.
+        missing = H.extract_missing_facts(result, question=question, user_key=user_key,
+                                          allow_llm=True)
+    except Exception as e:  # noqa: BLE001 - never lose the answer over the extra sections
+        log(f"missing-facts failed: {e}")
+        missing = None
+    if missing is not None:
+        if (getattr(result, "outcome", "") == "abstained_ungrounded"
+                and missing.unverified_claims and getattr(result, "abstention_reason", None)):
+            answer_md = _dedupe_why(answer_md, result.abstention_reason)
+        extra = _missing_md(missing)
+        if extra:
+            answer_md = f"{answer_md}\n\n{extra}"
     status = "[OK] Done" + (f" · {FREE_QUERIES - free_used} free queries left" if use_backend else "")
     full_log = _pipelog_md(list(getattr(result, "pipeline_log", None) or []))
+    try:
+        added = H.record_verified_facts(result, question, session_id)
+        log(f"verified facts recorded: {added} new")
+    except Exception as e:  # noqa: BLE001 - collecting facts must never cost the visitor the answer
+        log(f"record_verified_facts failed: {e}")
     log(f"done: outcome={getattr(result,'outcome',None)}")
-    yield (status, answer_md, sources_md, _trace_md(result), full_log, free_used)
+    yield (status, answer_md, sources_md, _trace_md(result), full_log, free_used, missing)
 
 
 # ---------------------------------------------------------------------------
@@ -512,7 +625,13 @@ code, pre { font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace !i
 
 def build_demo() -> gr.Blocks:
     with gr.Blocks(title="VeriRAG", theme=gr.themes.Soft(), fill_width=True, css=_CSS) as demo:
-        session_id = gr.State(value=H.new_session_id())
+        # A CALLABLE value is evaluated per session on load; a plain value is evaluated once at
+        # build time and would give every visitor the same id (shared uploads and facts).
+        # delete_callback runs cleanup_session when the session's state is released.
+        session_id = gr.State(value=H.new_session_id, delete_callback=H.cleanup_session)
+        # MissingFacts of the latest answer (None until a query finishes); Part 3 reads it.
+        missing_state = gr.State(value=None)
+        suggest_state = gr.State(value=[])    # this session's PaperSuggestion list
         free_used = gr.BrowserState(0, storage_key="verirag_free_used")
 
         gr.Markdown(NOTICE)
@@ -528,6 +647,10 @@ def build_demo() -> gr.Blocks:
                             "Only you can query what you upload; it is cleared automatically._")
                 ingest_btn = gr.Button("Ingest uploaded files", interactive=False)
                 ingest_msg = gr.Markdown()
+                url_box = gr.Textbox(label="Document URL",
+                                     placeholder="https://arxiv.org/abs/2310.11511")
+                url_btn = gr.Button("Fetch and ingest")
+                url_msg = gr.Markdown()
                 corpus_md = gr.Markdown()
                 refresh_btn = gr.Button("Refresh corpus list", size="sm")
                 with gr.Accordion("System stats", open=False):
@@ -565,10 +688,34 @@ def build_demo() -> gr.Blocks:
                         status = gr.Markdown()
                         answer = gr.Markdown()
                         sources = gr.Markdown()
+                        with gr.Accordion(_SUGG_LABEL, open=False, visible=False) as sugg_acc:
+                            sugg_status = gr.Markdown()
+                            sugg_md, sugg_btn = [], []
+                            for _ in range(MAX_SUGGESTIONS):   # Gradio needs fixed components
+                                sugg_md.append(gr.Markdown(visible=False))
+                                sugg_btn.append(gr.Button("Add to corpus", size="sm", visible=False))
                         with gr.Accordion("Show reasoning trace", open=False):
                             trace = gr.Markdown()
                     with gr.Tab("Pipeline Log"):
                         pipelog_md = gr.Markdown("Run a query to see the pipeline trace.")
+                    with gr.Tab("Report") as report_tab:
+                        gr.Markdown("_Every sentence is written from the verified facts below only, "
+                                    "then re-checked against their source text; anything it cannot "
+                                    "support is marked [UNVERIFIED]._")
+                        facts_md = gr.Markdown(NO_FACTS_MSG)
+                        with gr.Row():
+                            section_dd = gr.Dropdown(H.SECTION_TYPES, value=H.SECTION_TYPES[0],
+                                                     label="Section type")
+                            style_dd = gr.Dropdown(H.CITATION_STYLES, value=H.CITATION_STYLES[0],
+                                                   label="Citation style")
+                        custom_tb = gr.Textbox(label="Custom structure (optional)", lines=3,
+                                               placeholder="e.g. Background -> Gap -> Our approach -> Results")
+                        with gr.Row():
+                            gen_btn = gr.Button("Generate report", variant="primary")
+                            clear_facts_btn = gr.Button("Clear collected facts")
+                        report_status = gr.Markdown()
+                        report_md = gr.Markdown()
+                        report_file = gr.File(label="Download report (.md)", interactive=False)
 
         # ---- wiring ----
         def _free_banner(used):
@@ -588,6 +735,8 @@ def build_demo() -> gr.Blocks:
                         inputs=question, outputs=ask_btn)
 
         ingest_btn.click(_ingest, inputs=[uploads, session_id], outputs=[ingest_msg, corpus_md])
+        url_btn.click(_ingest_url, inputs=[url_box, session_id], outputs=url_msg).then(
+            _corpus_md, inputs=session_id, outputs=corpus_md)
         refresh_btn.click(_corpus_md, inputs=session_id, outputs=corpus_md)
         stats_btn.click(_stats_md, outputs=stats_md)
 
@@ -603,18 +752,125 @@ def build_demo() -> gr.Blocks:
 
         _ask_io = dict(
             inputs=[question, fmt, corpus_only, free_used, byo_key, session_id],
-            outputs=[status, answer, sources, trace, pipelog_md, free_used],
+            outputs=[status, answer, sources, trace, pipelog_md, free_used, missing_state],
             concurrency_limit=1,
         )
+        _sugg_outputs = [sugg_acc, sugg_status, *sugg_md, *sugg_btn, suggest_state]
+
+        def _clear_sugg():
+            return _sugg_updates(gr.update(visible=False, label=_SUGG_LABEL))
+
+        def _suggest(missing, byo_key):
+            """Runs AFTER the answer has rendered. Two DeepSeek calls + one ArXiv query,
+            only for a genuine coverage gap, on the visitor's key or the shared budget."""
+            if missing is None or missing.is_complete or not missing.coverage_gap:
+                yield _clear_sugg()
+                return
+            byo_key = (byo_key or "").strip()
+            if not byo_key and not _budget_allows():
+                yield _sugg_updates(
+                    gr.update(visible=True, label=_SUGG_LABEL, open=False),
+                    "[i] Paper suggestions are paused: the shared daily budget is used up. "
+                    "Add your own key to use them.")
+                return
+            yield _sugg_updates(
+                gr.update(visible=True, label=f"{_SUGG_LABEL} (searching...)", open=False),
+                "Searching ArXiv...")
+            if not byo_key:
+                _budget_consume()
+            try:
+                papers = H.suggest_papers(missing, missing.question, byo_key or None,
+                                          max_results=MAX_SUGGESTIONS)
+            except Exception as e:  # noqa: BLE001 - suggestions must never break the page
+                print(f"[suggest] failed: {e}", file=__import__("sys").stderr, flush=True)
+                papers = []
+            if not papers:
+                yield _clear_sugg()
+                return
+            yield _sugg_updates(
+                gr.update(visible=True, label=f"{_SUGG_LABEL} ({len(papers)})", open=False),
+                "", papers)
+
+        def _make_add(i):
+            def _add(papers, session_id):
+                if i >= len(papers or []):
+                    return "[!] That suggestion is no longer available.", gr.update()
+                paper = papers[i]
+                try:
+                    H.ingest_from_url(paper.pdf_url, session_id, MAX_PDF_MB, MAX_PDF_PAGES)
+                except DemoError as e:
+                    return f"[!] {e}", gr.update()
+                except Exception as e:  # noqa: BLE001
+                    return f"[!] {H._friendly(e)}", gr.update()
+                return (f"[ok] Added {paper.title}. Re-ask your question to use it.",
+                        gr.update(value="Added", interactive=False))
+            return _add
+
+        for i, btn in enumerate(sugg_btn):
+            btn.click(_make_add(i), inputs=[suggest_state, session_id],
+                      outputs=[sugg_status, btn]).then(
+                _corpus_md, inputs=session_id, outputs=corpus_md)
+
+        def _generate(section, style, custom, byo_key, session_id):
+            """Report tab. No facts -> a message and no model call. One DeepSeek call on the
+            visitor's key or one unit of the shared daily budget; the verification pass is
+            local NLI and costs nothing."""
+            facts = H.get_verified_facts(session_id)
+            if not facts:
+                yield NO_FACTS_MSG, "", None
+                return
+            byo_key = (byo_key or "").strip()
+            if not byo_key and not _budget_allows():
+                yield ("[i] Report generation is paused: the shared daily budget is used up. "
+                       "Add your own key to use it.", "", None)
+                return
+            yield "Generating the report, then verifying every sentence against the sources...", "", None
+            if not byo_key:
+                _budget_consume()
+            try:
+                report, bibliography = H.generate_report(facts, section, style, custom,
+                                                         byo_key or None)
+            except DemoError as e:
+                yield f"[!] {e}", "", None
+                return
+            except Exception as e:  # noqa: BLE001
+                yield f"[!] {H._friendly(e)}", "", None
+                return
+            full = report + (f"\n\n### References\n\n{bibliography}" if bibliography else "")
+            flagged = report.count("[UNVERIFIED:")
+            note = (f"{flagged} sentence{'' if flagged == 1 else 's'} could not be verified against "
+                    f"the source text and {'is' if flagged == 1 else 'are'} marked [UNVERIFIED]." if flagged
+                    else "Every sentence passed the final verification against the source text.")
+            yield (f"[ok] {section} ({style}) built from {len(facts)} verified fact"
+                   f"{'' if len(facts) == 1 else 's'}. {note}", full,
+                   H.write_report_file(session_id, full))
+
+        def _clear_facts(session_id):
+            H.clear_verified_facts(session_id)
+            return NO_FACTS_MSG, "", "", None
+
+        gen_btn.click(_generate, inputs=[section_dd, style_dd, custom_tb, byo_key, session_id],
+                      outputs=[report_status, report_md, report_file])
+        clear_facts_btn.click(_clear_facts, inputs=session_id,
+                              outputs=[facts_md, report_status, report_md, report_file])
+        report_tab.select(_facts_md, inputs=session_id, outputs=facts_md)
+
+        def _after_ask(ev):
+            ev.then(_idle, outputs=[stop_btn, ask_btn]).then(
+                _free_banner, inputs=free_used, outputs=free_md)
+            # Separate step: the answer is already on screen, the ArXiv search never blocks it.
+            ev.then(_suggest, inputs=[missing_state, byo_key], outputs=_sugg_outputs)
+            ev.then(_facts_md, inputs=session_id, outputs=facts_md)
+
         run = (ask_btn.click(_running, outputs=[stop_btn, ask_btn])
+               .then(_clear_sugg, outputs=_sugg_outputs)
                .then(ask, **_ask_io))
-        run.then(_idle, outputs=[stop_btn, ask_btn]).then(
-            _free_banner, inputs=free_used, outputs=free_md)
+        _after_ask(run)
 
         srun = (question.submit(_running, outputs=[stop_btn, ask_btn])
+                .then(_clear_sugg, outputs=_sugg_outputs)
                 .then(ask, **_ask_io))
-        srun.then(_idle, outputs=[stop_btn, ask_btn]).then(
-            _free_banner, inputs=free_used, outputs=free_md)
+        _after_ask(srun)
 
         # Stop cancels whichever generator is running, resets the status, re-idles.
         stop_btn.click(lambda: "[stopped] Query cancelled.", outputs=status,
