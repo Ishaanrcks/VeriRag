@@ -1,0 +1,1521 @@
+{
+  "version": "v2",
+  "config": {
+    "flags": [
+      "gate2_visual_verify"
+    ],
+    "judge_version": "v2",
+    "gate1_high": 0.15,
+    "gate1_low": 0.05,
+    "max_critic_iterations": 2,
+    "generation_temperature": 0.0
+  },
+  "payload": {
+    "name": "mmlongbench_subset200_v1canonical_gate1v2",
+    "date": "2026-12-14",
+    "complete": true,
+    "run": {
+      "scope": "pooled",
+      "gates": true,
+      "shard": null,
+      "flags": [
+        "gate2_visual_verify"
+      ],
+      "store": "/vol/mmlongbench",
+      "subset": "eval_data/mmlongbench_subset200_v1canonical.json",
+      "extractor": {
+        "kind": "deepseek",
+        "model": "deepseek-chat",
+        "calls": 10,
+        "errors": []
+      },
+      "only_ingested": true
+    },
+    "docs": {
+      "needed": [
+        "2023.acl-long.386.pdf",
+        "COSTCO_2021_10K.pdf",
+        "a5879805d70c854ea4361e43a84e3bb2.pdf",
+        "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+        "e79deb02a0c0e87511080836c5d4347b.pdf",
+        "efis-140411041451-phpapp01_95.pdf",
+        "fd76bbefe469561966e5387aa709c482.pdf",
+        "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf"
+      ],
+      "present": [
+        "2023.acl-long.386.pdf",
+        "COSTCO_2021_10K.pdf",
+        "a5879805d70c854ea4361e43a84e3bb2.pdf",
+        "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+        "e79deb02a0c0e87511080836c5d4347b.pdf",
+        "efis-140411041451-phpapp01_95.pdf",
+        "fd76bbefe469561966e5387aa709c482.pdf",
+        "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf"
+      ],
+      "missing": []
+    },
+    "skipped": [],
+    "questions": [
+      {
+        "id": 14,
+        "doc_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+        "doc_type": "Research report / Introduction",
+        "group": "figure",
+        "evidence_sources": [
+          "figure"
+        ],
+        "evidence_pages": [
+          11,
+          13
+        ],
+        "cross_page": true,
+        "answer_format": "Int",
+        "v2_status": "unchanged",
+        "expected_verdict": "answer",
+        "question": "How many instances of Lufthansa's official website are presented?",
+        "ground_truth": "4",
+        "outcome": "abstained",
+        "pipeline_outcome": "abstained_ungrounded",
+        "abstained": true,
+        "abstention_reason": "Could not produce a fully grounded answer after 2 regeneration attempt(s). These claims could not be verified against the sources:\n- The slide titled \"LUFTHANSA ACTIVITY\" lists three screenshot labels: \"(Lufthansa.com Hour 3)\", \"(Lufthansa.com Hour 4.5)\", and \"(Lufthansa.com Hour 24)\".\n- Lufthansa updated its corporate homepage within the first 4 hours.\n- Lufthansa resumed site activity with an incident-information banner within 24 hours.\n- A separate slide titled \"LUFTHANSA/AIRBUS ACTIVITY\" carries the label \"(Lufthansa.com site)\".",
+        "answer": null,
+        "response": "I cannot answer this question from the provided documents. Could not produce a fully grounded answer after 2 regeneration attempt(s). These claims could not be verified against the sources:\n- The slide titled \"LUFTHANSA ACTIVITY\" lists three screenshot labels: \"(Lufthansa.com Hour 3)\", \"(Lufthansa.com Hour 4.5)\", and \"(Lufthansa.com Hour 24)\".\n- Lufthansa updated its corporate homepage within the first 4 hours.\n- Lufthansa resumed site activity with an incident-information banner within 24 hours.\n- A separate slide titled \"LUFTHANSA/AIRBUS ACTIVITY\" carries the label \"(Lufthansa.com site)\".",
+        "verified_facts": [],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "Not answerable",
+        "lenient_score": 0.0,
+        "partial": false,
+        "correct": null,
+        "regeneration_count": 2,
+        "gate1": "sufficient/llm_escalation/0.096",
+        "gate2_labels": {
+          "caption_only_uncertified": 4
+        },
+        "visual_checks": [
+          {
+            "claim": "Lufthansa updated its corporate homepage within the first 4 hours.",
+            "image": "/vol/mmlongbench/images/germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95_p13_x40.jpeg",
+            "verdict": "cached:MISMATCH",
+            "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-12",
+            "reported": "3"
+          },
+          {
+            "claim": "Lufthansa resumed site activity with an incident-information banner within 24 hours.",
+            "image": "/vol/mmlongbench/images/germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95_p13_x40.jpeg",
+            "verdict": "cached:MISMATCH",
+            "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-12",
+            "reported": "3"
+          }
+        ],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+            "page": 13,
+            "type": "image_caption",
+            "rerank_score": 0.09571775048971176
+          },
+          {
+            "doc_name": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+            "page": 11,
+            "type": "image_caption",
+            "rerank_score": 0.029659606516361237
+          },
+          {
+            "doc_name": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+            "page": 16,
+            "type": "image_caption",
+            "rerank_score": 0.005784284323453903
+          },
+          {
+            "doc_name": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+            "page": 4,
+            "type": "image_caption",
+            "rerank_score": 0.0034321406856179237
+          },
+          {
+            "doc_name": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+            "page": 6,
+            "type": "image_caption",
+            "rerank_score": 0.0034235320053994656
+          },
+          {
+            "doc_name": "COSTCO_2021_10K.pdf",
+            "page": 7,
+            "type": "text",
+            "rerank_score": 0.00015150134277064353
+          },
+          {
+            "doc_name": "csewt7zsecmmbzjufbyx-signature-24d91a254426c21c3079384270e1f138dc43a271cfe15d6d520d68205855b2a3-poli-150306115347-conversion-gate01_95.pdf",
+            "page": 15,
+            "type": "image_caption",
+            "rerank_score": 7.213826756924391e-05
+          },
+          {
+            "doc_name": "BESTBUY_2023_10K.pdf",
+            "page": 8,
+            "type": "text",
+            "rerank_score": 5.7837722124531865e-05
+          }
+        ],
+        "citations": [],
+        "scope": "pooled",
+        "elapsed_s": 39.3
+      },
+      {
+        "id": 18,
+        "doc_id": "fd76bbefe469561966e5387aa709c482.pdf",
+        "doc_type": "Academic paper",
+        "group": "unanswerable",
+        "evidence_sources": [],
+        "evidence_pages": [],
+        "cross_page": false,
+        "answer_format": "None",
+        "v2_status": "unchanged",
+        "expected_verdict": "decline",
+        "question": "What is the title of the of the Figure 7?",
+        "ground_truth": "Not answerable",
+        "outcome": "partial",
+        "pipeline_outcome": "partial",
+        "abstained": false,
+        "abstention_reason": null,
+        "answer": "The title of Figure 7 is \"Examples of generated reasoning programs by PROGRAMFC.\" [3] The figure appears on page 6996 of the paper \"Fact-Checking Complex Claims with Program-Guided Reasoning\" [3].\n\n**Verified facts**\n- The title of Figure 7 is \"Examples of generated reasoning programs by PROGRAMFC.\" [3] (2023.acl-long.386.pdf, p. 16)\n\n_Statements in the answer above that are not listed here could not be verified against the sources._",
+        "response": "The title of Figure 7 is \"Examples of generated reasoning programs by PROGRAMFC.\" [3] The figure appears on page 6996 of the paper \"Fact-Checking Complex Claims with Program-Guided Reasoning\" [3].\n\n**Verified facts**\n- The title of Figure 7 is \"Examples of generated reasoning programs by PROGRAMFC.\" [3] (2023.acl-long.386.pdf, p. 16)\n\n_Statements in the answer above that are not listed here could not be verified against the sources._",
+        "verified_facts": [
+          "The title of Figure 7 is \"Examples of generated reasoning programs by PROGRAMFC.\""
+        ],
+        "pred": "Examples of generated reasoning programs by PROGRAMFC.",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Examples of generated reasoning programs by PROGRAMFC.\nAnswer format: String",
+        "lenient_pred": "Examples of generated reasoning programs by PROGRAMFC.",
+        "lenient_score": 0.0,
+        "partial": true,
+        "correct": null,
+        "regeneration_count": 2,
+        "gate1": "sufficient/llm_escalation/0.088",
+        "gate2_labels": {
+          "supported_presence": 1,
+          "not_supported": 1
+        },
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "2310.07609v1.pdf",
+            "page": 5,
+            "type": "image_caption",
+            "rerank_score": 0.08751779049634933
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 12,
+            "type": "text",
+            "rerank_score": 0.0656202882528305
+          },
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 16,
+            "type": "text",
+            "rerank_score": 0.04048113524913788
+          },
+          {
+            "doc_name": "2310.07609v1.pdf",
+            "page": 5,
+            "type": "image_caption",
+            "rerank_score": 0.001978177111595869
+          },
+          {
+            "doc_name": "c31e6580d0175ab3f9d99d1ff0bfa000.pdf",
+            "page": 9,
+            "type": "image_caption",
+            "rerank_score": 0.0019071238348260522
+          },
+          {
+            "doc_name": "2310.07609v1.pdf",
+            "page": 5,
+            "type": "image_caption",
+            "rerank_score": 0.0009231124422512949
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 18,
+            "type": "table",
+            "rerank_score": 0.0008985551539808512
+          },
+          {
+            "doc_name": "bigdatatrends-120723191058-phpapp02_95.pdf",
+            "page": 13,
+            "type": "image_caption",
+            "rerank_score": 0.0007681348361074924
+          }
+        ],
+        "citations": [
+          {
+            "doc_id": "2310.07609v1-d42888b4f18c",
+            "pages": [
+              5
+            ],
+            "chunk_ids": [
+              "2310.07609v1-d42888b4f18c-45",
+              "2310.07609v1-d42888b4f18c-53",
+              "2310.07609v1-d42888b4f18c-50"
+            ]
+          },
+          {
+            "doc_id": "STEPBACK-1068e568b292",
+            "pages": [
+              12,
+              18
+            ],
+            "chunk_ids": [
+              "STEPBACK-1068e568b292-46",
+              "STEPBACK-1068e568b292-4"
+            ]
+          },
+          {
+            "doc_id": "2023.acl-long.386-0928396891b1",
+            "pages": [
+              16
+            ],
+            "chunk_ids": [
+              "2023.acl-long.386-0928396891b1-49"
+            ]
+          },
+          {
+            "doc_id": "c31e6580d0175ab3f9d99d1ff0bfa000-972056ce39de",
+            "pages": [
+              9
+            ],
+            "chunk_ids": [
+              "c31e6580d0175ab3f9d99d1ff0bfa000-972056ce39de-44"
+            ]
+          },
+          {
+            "doc_id": "bigdatatrends-120723191058-phpapp02_95-8cbcce574c75",
+            "pages": [
+              13
+            ],
+            "chunk_ids": [
+              "bigdatatrends-120723191058-phpapp02_95-8cbcce574c75-12"
+            ]
+          }
+        ],
+        "scope": "pooled",
+        "elapsed_s": 30.9
+      },
+      {
+        "id": 23,
+        "doc_id": "2023.acl-long.386.pdf",
+        "doc_type": "Academic paper",
+        "group": "multiple",
+        "evidence_sources": [
+          "figure",
+          "text"
+        ],
+        "evidence_pages": [
+          2
+        ],
+        "cross_page": false,
+        "answer_format": "List",
+        "v2_status": "unchanged",
+        "expected_verdict": "answer",
+        "question": "What are the program execution function names with blue background in our proposed model in the first figure in the paper?  Please write down the answer in a list format with ascending alphabetical order, e.g., [\"a\",\"b\"]",
+        "ground_truth": "['Fact Checker']",
+        "outcome": "abstained",
+        "pipeline_outcome": "abstained_insufficient",
+        "abstained": true,
+        "abstention_reason": "Insufficient coverage to answer this question. No passage yielded a supporting quote. The passage describes Figure 1 and mentions a functions column but does not state which function names have a blue background. External sources were not consulted (corpus-only mode).",
+        "answer": null,
+        "response": "I cannot answer this question from the provided documents. Insufficient coverage to answer this question. No passage yielded a supporting quote. The passage describes Figure 1 and mentions a functions column but does not state which function names have a blue background. External sources were not consulted (corpus-only mode).",
+        "verified_facts": [],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "Not answerable",
+        "lenient_score": 0.0,
+        "partial": false,
+        "correct": null,
+        "regeneration_count": 0,
+        "gate1": "insufficient/llm_escalation/0.056",
+        "gate2_labels": {},
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 2,
+            "type": "text",
+            "rerank_score": 0.0557054728269577
+          },
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 4,
+            "type": "text",
+            "rerank_score": 0.05221983790397644
+          },
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 4,
+            "type": "text",
+            "rerank_score": 0.01959698274731636
+          },
+          {
+            "doc_name": "2023.findings-emnlp.248.pdf",
+            "page": 3,
+            "type": "text",
+            "rerank_score": 0.012359646148979664
+          },
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 5,
+            "type": "text",
+            "rerank_score": 0.008152935653924942
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 12,
+            "type": "image_caption",
+            "rerank_score": 0.0024396914523094893
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 12,
+            "type": "image_caption",
+            "rerank_score": 0.00048782757949084044
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 6,
+            "type": "image_caption",
+            "rerank_score": 0.000469402497401461
+          }
+        ],
+        "citations": [],
+        "scope": "pooled",
+        "elapsed_s": 12.3
+      },
+      {
+        "id": 55,
+        "doc_id": "e79deb02a0c0e87511080836c5d4347b.pdf",
+        "doc_type": "Administration/Industry file",
+        "group": "chart",
+        "evidence_sources": [
+          "chart"
+        ],
+        "evidence_pages": [
+          12
+        ],
+        "cross_page": false,
+        "answer_format": "Str",
+        "v2_status": "unchanged",
+        "expected_verdict": "answer",
+        "question": "What is the title of the diagram on page 9?",
+        "ground_truth": "Leadership, Workforce and Infrastructure",
+        "outcome": "abstained",
+        "pipeline_outcome": "abstained_insufficient",
+        "abstained": true,
+        "abstention_reason": "Insufficient coverage to answer this question. No passage yielded a supporting quote. The passage states the diagram has no visible title, so it does not give a title for the page 9 diagram. External sources were not consulted (corpus-only mode).",
+        "answer": null,
+        "response": "I cannot answer this question from the provided documents. Insufficient coverage to answer this question. No passage yielded a supporting quote. The passage states the diagram has no visible title, so it does not give a title for the page 9 diagram. External sources were not consulted (corpus-only mode).",
+        "verified_facts": [],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "Not answerable",
+        "lenient_score": 0.0,
+        "partial": false,
+        "correct": null,
+        "regeneration_count": 0,
+        "gate1": "insufficient/llm_escalation/0.108",
+        "gate2_labels": {},
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "2023.findings-emnlp.248.pdf",
+            "page": 3,
+            "type": "image_caption",
+            "rerank_score": 0.1081048846244812
+          },
+          {
+            "doc_name": "csewt7zsecmmbzjufbyx-signature-24d91a254426c21c3079384270e1f138dc43a271cfe15d6d520d68205855b2a3-poli-150306115347-conversion-gate01_95.pdf",
+            "page": 36,
+            "type": "image_caption",
+            "rerank_score": 0.07928008586168289
+          },
+          {
+            "doc_name": "disciplined-agile-business-analysis-160218012713_95.pdf",
+            "page": 13,
+            "type": "image_caption",
+            "rerank_score": 0.07468128949403763
+          },
+          {
+            "doc_name": "PWC_opportunity_of_lifetime.pdf",
+            "page": 15,
+            "type": "image_caption",
+            "rerank_score": 0.06403908878564835
+          },
+          {
+            "doc_name": "2023.findings-emnlp.248.pdf",
+            "page": 3,
+            "type": "image_caption",
+            "rerank_score": 0.05813665688037872
+          },
+          {
+            "doc_name": "efis-140411041451-phpapp01_95.pdf",
+            "page": 14,
+            "type": "image_caption",
+            "rerank_score": 0.034489020705223083
+          },
+          {
+            "doc_name": "2023.findings-emnlp.248.pdf",
+            "page": 1,
+            "type": "image_caption",
+            "rerank_score": 0.029821015894412994
+          },
+          {
+            "doc_name": "PWC_opportunity_of_lifetime.pdf",
+            "page": 15,
+            "type": "image_caption",
+            "rerank_score": 0.028650034219026566
+          }
+        ],
+        "citations": [],
+        "scope": "pooled",
+        "elapsed_s": 11.9
+      },
+      {
+        "id": 88,
+        "doc_id": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+        "doc_type": "Tutorial/Workshop",
+        "group": "text",
+        "evidence_sources": [
+          "text"
+        ],
+        "evidence_pages": [
+          18,
+          20
+        ],
+        "cross_page": true,
+        "answer_format": "Str",
+        "v2_status": "reworded",
+        "expected_verdict": "answer",
+        "question": "Does CFCs causes skin burn? Directly answer 'yes' or 'no'.",
+        "ground_truth": "Yes",
+        "outcome": "abstained",
+        "pipeline_outcome": "abstained_insufficient",
+        "abstained": true,
+        "abstention_reason": "Insufficient coverage to answer this question. No passage yielded a supporting quote. The passage discusses dataset statistics and few-shot evaluation prompts, with no mention of CFCs or skin burns. External sources were not consulted (corpus-only mode).",
+        "answer": null,
+        "response": "I cannot answer this question from the provided documents. Insufficient coverage to answer this question. No passage yielded a supporting quote. The passage discusses dataset statistics and few-shot evaluation prompts, with no mention of CFCs or skin burns. External sources were not consulted (corpus-only mode).",
+        "verified_facts": [],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "Not answerable",
+        "lenient_score": 0.0,
+        "partial": false,
+        "correct": null,
+        "regeneration_count": 0,
+        "gate1": "insufficient/llm_escalation/0.054",
+        "gate2_labels": {},
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 13,
+            "type": "text",
+            "rerank_score": 0.053745731711387634
+          },
+          {
+            "doc_name": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+            "page": 20,
+            "type": "image_caption",
+            "rerank_score": 0.012192141264677048
+          },
+          {
+            "doc_name": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+            "page": 21,
+            "type": "image_caption",
+            "rerank_score": 0.0027202635537832975
+          },
+          {
+            "doc_name": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+            "page": 1,
+            "type": "table",
+            "rerank_score": 0.0003406330361030996
+          },
+          {
+            "doc_name": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+            "page": 2,
+            "type": "text",
+            "rerank_score": 0.00031741312704980373
+          },
+          {
+            "doc_name": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+            "page": 5,
+            "type": "table",
+            "rerank_score": 0.0002810843288898468
+          },
+          {
+            "doc_name": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+            "page": 14,
+            "type": "text",
+            "rerank_score": 0.00018472765805199742
+          },
+          {
+            "doc_name": "afe620b9beac86c1027b96d31d396407.pdf",
+            "page": 9,
+            "type": "table",
+            "rerank_score": 0.00012805836740881205
+          }
+        ],
+        "citations": [],
+        "scope": "pooled",
+        "elapsed_s": 11.7
+      },
+      {
+        "id": 152,
+        "doc_id": "COSTCO_2021_10K.pdf",
+        "doc_type": "Financial report",
+        "group": "table",
+        "evidence_sources": [
+          "table"
+        ],
+        "evidence_pages": [
+          36,
+          40
+        ],
+        "cross_page": true,
+        "answer_format": "Float",
+        "v2_status": "unchanged",
+        "expected_verdict": "answer",
+        "question": "what is EBITDA  for costco in FY2021?",
+        "ground_truth": "8489",
+        "outcome": "abstained",
+        "pipeline_outcome": "abstained_insufficient",
+        "abstained": true,
+        "abstention_reason": "Insufficient coverage to answer this question. No passage yielded a supporting quote. Discusses revenue recognition and membership fees but does not state Costco's EBITDA for FY2021. External sources were not consulted (corpus-only mode).",
+        "answer": null,
+        "response": "I cannot answer this question from the provided documents. Insufficient coverage to answer this question. No passage yielded a supporting quote. Discusses revenue recognition and membership fees but does not state Costco's EBITDA for FY2021. External sources were not consulted (corpus-only mode).",
+        "verified_facts": [],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "Not answerable",
+        "lenient_score": 0.0,
+        "partial": false,
+        "correct": null,
+        "regeneration_count": 0,
+        "gate1": "insufficient/llm_escalation/0.057",
+        "gate2_labels": {},
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "COSTCO_2021_10K.pdf",
+            "page": 47,
+            "type": "text",
+            "rerank_score": 0.05749056860804558
+          },
+          {
+            "doc_name": "COSTCO_2021_10K.pdf",
+            "page": 41,
+            "type": "text",
+            "rerank_score": 0.02522289752960205
+          },
+          {
+            "doc_name": "COSTCO_2021_10K.pdf",
+            "page": 3,
+            "type": "text",
+            "rerank_score": 0.020168863236904144
+          },
+          {
+            "doc_name": "COSTCO_2021_10K.pdf",
+            "page": 66,
+            "type": "text",
+            "rerank_score": 0.011046678759157658
+          },
+          {
+            "doc_name": "COSTCO_2021_10K.pdf",
+            "page": 71,
+            "type": "text",
+            "rerank_score": 0.009385875426232815
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 20,
+            "type": "text",
+            "rerank_score": 3.733431003638543e-05
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 18,
+            "type": "text",
+            "rerank_score": 3.7315090594347566e-05
+          },
+          {
+            "doc_name": "STEPBACK.pdf",
+            "page": 17,
+            "type": "text",
+            "rerank_score": 3.729630770976655e-05
+          }
+        ],
+        "citations": [],
+        "scope": "pooled",
+        "elapsed_s": 11.5
+      },
+      {
+        "id": 176,
+        "doc_id": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+        "doc_type": "Administration/Industry file",
+        "group": "text",
+        "evidence_sources": [
+          "text"
+        ],
+        "evidence_pages": [
+          14
+        ],
+        "cross_page": false,
+        "answer_format": "Str",
+        "v2_status": "unchanged",
+        "expected_verdict": "answer",
+        "question": "What is INF SERCRL LLP FAX No on page fourteen?",
+        "ground_truth": "514-312-0292",
+        "outcome": "partial",
+        "pipeline_outcome": "partial",
+        "abstained": false,
+        "abstention_reason": null,
+        "answer": "514-312-0292 [1]. On page 14, the contact block for INF LLP lists \"Fax: 514-312-0292\" [1].\n\n**Verified facts**\n- The phone number 514-312-0292 appears in the document. [1] (a5879805d70c854ea4361e43a84e3bb2.pdf, p. 15)\n\n_Statements in the answer above that are not listed here could not be verified against the sources._",
+        "response": "514-312-0292 [1]. On page 14, the contact block for INF LLP lists \"Fax: 514-312-0292\" [1].\n\n**Verified facts**\n- The phone number 514-312-0292 appears in the document. [1] (a5879805d70c854ea4361e43a84e3bb2.pdf, p. 15)\n\n_Statements in the answer above that are not listed here could not be verified against the sources._",
+        "verified_facts": [
+          "The phone number 514-312-0292 appears in the document."
+        ],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "514-312-0292",
+        "lenient_score": 1.0,
+        "partial": true,
+        "correct": null,
+        "regeneration_count": 2,
+        "gate1": "sufficient/llm_escalation/0.052",
+        "gate2_labels": {
+          "supported_single": 1,
+          "not_supported": 1
+        },
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+            "page": 1,
+            "type": "image_caption",
+            "rerank_score": 0.05177292972803116
+          },
+          {
+            "doc_name": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+            "page": 14,
+            "type": "text",
+            "rerank_score": 0.016181299462914467
+          },
+          {
+            "doc_name": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+            "page": 14,
+            "type": "image_caption",
+            "rerank_score": 0.008757930248975754
+          },
+          {
+            "doc_name": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+            "page": 15,
+            "type": "text",
+            "rerank_score": 0.00043082417687401175
+          },
+          {
+            "doc_name": "fd76bbefe469561966e5387aa709c482.pdf",
+            "page": 4,
+            "type": "image_caption",
+            "rerank_score": 0.0004269204509910196
+          },
+          {
+            "doc_name": "BESTBUY_2023_10K.pdf",
+            "page": 3,
+            "type": "table",
+            "rerank_score": 0.00015719581278972328
+          },
+          {
+            "doc_name": "BESTBUY_2023_10K.pdf",
+            "page": 1,
+            "type": "text",
+            "rerank_score": 0.00014132804062683135
+          },
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 2,
+            "type": "image_caption",
+            "rerank_score": 9.893644892144948e-05
+          }
+        ],
+        "citations": [
+          {
+            "doc_id": "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b",
+            "pages": [
+              1,
+              14,
+              15
+            ],
+            "chunk_ids": [
+              "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-27",
+              "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-25",
+              "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-28",
+              "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-26"
+            ]
+          },
+          {
+            "doc_id": "fd76bbefe469561966e5387aa709c482-3fc1c32fe534",
+            "pages": [
+              4
+            ],
+            "chunk_ids": [
+              "fd76bbefe469561966e5387aa709c482-3fc1c32fe534-32"
+            ]
+          },
+          {
+            "doc_id": "BESTBUY_2023_10K-7ca465d31a08",
+            "pages": [
+              3,
+              1
+            ],
+            "chunk_ids": [
+              "BESTBUY_2023_10K-7ca465d31a08-1",
+              "BESTBUY_2023_10K-7ca465d31a08-74"
+            ]
+          },
+          {
+            "doc_id": "2023.acl-long.386-0928396891b1",
+            "pages": [
+              2
+            ],
+            "chunk_ids": [
+              "2023.acl-long.386-0928396891b1-63"
+            ]
+          }
+        ],
+        "scope": "pooled",
+        "elapsed_s": 45.3
+      },
+      {
+        "id": 192,
+        "doc_id": "efis-140411041451-phpapp01_95.pdf",
+        "doc_type": "Tutorial/Workshop",
+        "group": "figure",
+        "evidence_sources": [
+          "figure"
+        ],
+        "evidence_pages": [
+          12,
+          13
+        ],
+        "cross_page": true,
+        "answer_format": "Int",
+        "v2_status": "unchanged",
+        "expected_verdict": "answer",
+        "question": "How many figures illustrated the structure of fuel injectors?",
+        "ground_truth": "3",
+        "outcome": "abstained",
+        "pipeline_outcome": "abstained_insufficient",
+        "abstained": true,
+        "abstention_reason": "Insufficient coverage to answer this question. No passage yielded a supporting quote. Describes a fuel injection system diagram but does not state how many figures illustrated injector structure. External sources were not consulted (corpus-only mode).",
+        "answer": null,
+        "response": "I cannot answer this question from the provided documents. Insufficient coverage to answer this question. No passage yielded a supporting quote. Describes a fuel injection system diagram but does not state how many figures illustrated injector structure. External sources were not consulted (corpus-only mode).",
+        "verified_facts": [],
+        "pred": "Not answerable",
+        "score": 0.0,
+        "extracted_res": "Extracted answer: Not answerable\nAnswer format: String",
+        "lenient_pred": "Not answerable",
+        "lenient_score": 0.0,
+        "partial": false,
+        "correct": null,
+        "regeneration_count": 0,
+        "gate1": "insufficient/llm_escalation/0.084",
+        "gate2_labels": {},
+        "visual_checks": [],
+        "candidate_answer": null,
+        "candidate_reason": null,
+        "candidate_sources": [],
+        "retrieved": [
+          {
+            "doc_name": "efis-140411041451-phpapp01_95.pdf",
+            "page": 20,
+            "type": "image_caption",
+            "rerank_score": 0.08420737087726593
+          },
+          {
+            "doc_name": "efis-140411041451-phpapp01_95.pdf",
+            "page": 10,
+            "type": "image_caption",
+            "rerank_score": 0.08304616808891296
+          },
+          {
+            "doc_name": "efis-140411041451-phpapp01_95.pdf",
+            "page": 9,
+            "type": "image_caption",
+            "rerank_score": 0.05191477760672569
+          },
+          {
+            "doc_name": "efis-140411041451-phpapp01_95.pdf",
+            "page": 15,
+            "type": "image_caption",
+            "rerank_score": 0.034947872161865234
+          },
+          {
+            "doc_name": "efis-140411041451-phpapp01_95.pdf",
+            "page": 12,
+            "type": "image_caption",
+            "rerank_score": 0.0179913230240345
+          },
+          {
+            "doc_name": "BESTBUY_2023_10K.pdf",
+            "page": 9,
+            "type": "text",
+            "rerank_score": 0.00016125370166264474
+          },
+          {
+            "doc_name": "fd76bbefe469561966e5387aa709c482.pdf",
+            "page": 12,
+            "type": "text",
+            "rerank_score": 9.283504186896607e-05
+          },
+          {
+            "doc_name": "2023.acl-long.386.pdf",
+            "page": 20,
+            "type": "text",
+            "rerank_score": 3.7369041820056736e-05
+          }
+        ],
+        "citations": [],
+        "scope": "pooled",
+        "elapsed_s": 11.5
+      }
+    ],
+    "metrics_strict": {
+      "n": 8,
+      "accuracy": 0.0,
+      "f1": 0.0,
+      "recall": 0.0,
+      "precision": 0.0,
+      "failed_to_extract": 0
+    },
+    "metrics_lenient": {
+      "n": 8,
+      "accuracy": 0.125,
+      "f1": 0.22222222222222224,
+      "recall": 0.14285714285714285,
+      "precision": 0.5,
+      "failed_to_extract": 0
+    },
+    "outcome_metrics": {
+      "total": 8,
+      "answered": 0,
+      "declined": 6,
+      "recall": 0.0,
+      "refusal_precision": 0.0,
+      "false_positive_rate": 1.0,
+      "hallucination_rate": 0.0,
+      "scored_answers": 0,
+      "hallucinations": [],
+      "avg_regenerations": 0.75,
+      "by_group": {
+        "figure": {
+          "total": 2,
+          "answered": 0,
+          "partial": 0,
+          "declined": 2,
+          "wrong": 0
+        },
+        "unanswerable": {
+          "total": 1,
+          "answered": 0,
+          "partial": 1,
+          "declined": 0,
+          "wrong": 0
+        },
+        "multiple": {
+          "total": 1,
+          "answered": 0,
+          "partial": 0,
+          "declined": 1,
+          "wrong": 0
+        },
+        "chart": {
+          "total": 1,
+          "answered": 0,
+          "partial": 0,
+          "declined": 1,
+          "wrong": 0
+        },
+        "text": {
+          "total": 2,
+          "answered": 0,
+          "partial": 1,
+          "declined": 1,
+          "wrong": 0
+        },
+        "table": {
+          "total": 1,
+          "answered": 0,
+          "partial": 0,
+          "declined": 1,
+          "wrong": 0
+        }
+      },
+      "partial": 2,
+      "partial_rate": 0.25,
+      "partial_on_answerable": 1,
+      "partial_on_decline": 1,
+      "recall_incl_partial": 0.14285714285714285,
+      "false_positive_rate_verified_only": 0.0,
+      "partial_wrong": []
+    },
+    "breakdowns": {
+      "answerability": {
+        "cross_page": {
+          "n": 4,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "single_page": {
+          "n": 3,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.3333333333333333
+        },
+        "unanswerable": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        }
+      },
+      "evidence_source": {
+        "(none)": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "chart": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "figure": {
+          "n": 3,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "table": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "text": {
+          "n": 3,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.3333333333333333
+        }
+      },
+      "doc_type": {
+        "Academic paper": {
+          "n": 2,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "Administration/Industry file": {
+          "n": 2,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.5
+        },
+        "Financial report": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "Research report / Introduction": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "Tutorial/Workshop": {
+          "n": 2,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        }
+      },
+      "group": {
+        "chart": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "figure": {
+          "n": 2,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "multiple": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "table": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "text": {
+          "n": 2,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.5
+        },
+        "unanswerable": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        }
+      },
+      "v2_status": {
+        "reworded": {
+          "n": 1,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "unchanged": {
+          "n": 7,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.14285714285714285
+        }
+      },
+      "outcome": {
+        "abstained": {
+          "n": 6,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.0
+        },
+        "partial": {
+          "n": 2,
+          "strict_accuracy": 0.0,
+          "lenient_accuracy": 0.5
+        }
+      }
+    }
+  },
+  "trace": [
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "How many instances of Lufthansa's official website are presented?",
+      "verdict": "sufficient",
+      "reason": "Passage 1 supports: Screenshot labels: \u201c(Lufthansa.com Hour 3)\u201d, \u201c(Lufthansa.com Hour 4.5)\u201d, \u201c(Lufthansa.com Hour 24)\u201d.",
+      "raw_response": "[{\"passage\":1,\"supports\":true,\"supporting_quote\":\"Screenshot labels: \u201c(Lufthansa.com Hour 3)\u201d, \u201c(Lufthansa.com Hour 4.5)\u201d, \u201c(Lufthansa.com Hour 24)\u201d.\",\"reason\":\"The passage lists three labeled Lufthansa.com screenshots, indicating three instances of the official website are presented.\"},{\"passage\":2,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Mentions a Lufthansa.com screenshot but does not state how many instances of the official website are presented.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Discusses Twitter activity and follower charts for Lufthansa but says nothing about instances of Lufthansa's website.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Mentions Lufthansa and Germanwings' website failure generally but does not state how many Lufthansa website instances are presented.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes Germanwings' website and social media screenshots, not instances of Lufthansa's official website.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-12",
+          "doc": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "page": 13,
+          "content_type": "figure_caption",
+          "rerank_score": 0.09571775048971176,
+          "raw_text": "- **Visual type:** Presentation slide combining bullet text with three website screenshots; not a chart/graph. No axes or legend.\n- **Title:** \u201cLUFTHANSA ACTIVITY\u201d (with \u201cHILL+KNOWLTON STRATEGIES\u201d logo).\n- **Labels/readable text:** \u201cWithin the first 4 hours:\u201d bullets: Lufthansa updates corporate home page with a statement on the incident ~ no system failures; statements updated throughout the day; within 24 hours corporate site resumes activity with a clear banner to information on the incident. Screenshot labels: \u201c(Lufthansa.com Hour 3)\u201d, \u201c(Lufthansa.com Hour 4.5)\u201d, \u201c(Lufthansa.com Hour 24)\u201d. Hour 24 banner text includes \u201cCurrent information,\u201d \u201cGermanwings Flight 4U 9525,\u201d and \u201cFurther information.\u201d\n- **Numeric values tied to labels:** Lufthansa.com, Hour 3; Lufthansa.com, Hour 4.5; Lufthansa.com, Hour 24; \u201cfirst 4 hours\u201d; \u201cwithin 24 hours\u201d; Hour 3 screenshot visible fare text: \u201cDiscover Europe from 119 \u20ac\u201d (flight number 4U 9525 also visible in Hour 24 banner).\n- **Key takeaway:** Lufthansa quickly posted an incident statement on its corporate homepage within the first 4 hours, updated it through the day, and by 24 hours resumed site activity with a clear incident-information banner."
+        },
+        {
+          "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-10",
+          "doc": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "page": 11,
+          "content_type": "figure_caption",
+          "rerank_score": 0.029659606516361237,
+          "raw_text": "**Visual type:** Presentation slide with text bullets and two annotated website screenshots \u2014 not a chart, graph, or table.  \n**Title:** LUFTHANSA/AIRBUS ACTIVITY  \n**Logo text:** HILL+KNOWLTON STRATEGIES  \n**Axis titles/legend:** None.  \n**Labels:** \u201c(Airbus.com site)\u201d and \u201c(Lufthansa.com site)\u201d.  \n**Readable numeric text:** \u201cWithin the first 180 minutes\u201d (timing claim). The Lufthansa.com screenshot includes small fare text such as \u201cfrom 119 \u20ac\u201d for a \u201cDiscover Europe\u201d offer; other screenshot numbers are too small to reliably read.  \n**Key takeaway:** Within the first 180 minutes, Airbus removed brand/marketing images from its corporate website, while Lufthansa made no changes to its corporate website during the same period despite social-media activity."
+        },
+        {
+          "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-15",
+          "doc": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "page": 16,
+          "content_type": "figure_caption",
+          "rerank_score": 0.005784284323453903,
+          "raw_text": "**Visual:** Presentation slide combining text bullets, a small table, and three small line charts.  \n**Title:** \u201cCORPORATE ACTIVITY BY THE NUMBERS\u201d; section heading: \u201cDuring the first 24 hours:\u201d  \n**Table headers:** Company | Tweets  \n**Table values:** Germanwings: 24 tweets; Lufthansa: 12 tweets; Airbus: 5 tweets.  \n**Readable text values:** Germanwings posted in English: 10; German: 14.  \n**Small chart titles:** (Germanwings), (Airbus), (Lufthansa). No axis titles or legend text visible. X-axis labels: Mar 20, Mar 25. Readable y-axis guide values:  \n- Germanwings: upper/blue ~30,000; lower/red ~13,000  \n- Airbus: upper/blue ~13,000; lower/red ~6,500  \n- Lufthansa: upper/blue ~21,000; lower/red ~10,500  \n\n**Key takeaway:** In the first 24 hours, Germanwings had the most Twitter activity among the three companies (24 tweets; 10 English, 14 German), and Germanwings and Lufthansa show significant Twitter follower spikes after the crash."
+        },
+        {
+          "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-3",
+          "doc": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "page": 4,
+          "content_type": "figure_caption",
+          "rerank_score": 0.0034321406856179237,
+          "raw_text": "**Visual type:** Text-only presentation slide (\u201cKEY FINDINGS/CONCLUSIONS\u201d), not a chart, graph, or table.  \n**Title:** KEY FINDINGS/CONCLUSIONS  \n**Axis titles:** None.  \n**Legend:** None.  \n**Readable labels/text:** HILL+KNOWLTON STRATEGIES; references to Costa Concordia, Asiana Airlines, Germanwings, Lufthansa, Airbus; links for Costa Concordia, Asiana Airlines 214, US Airways 1549; URL `http://www.slideshare.net/Brendan`.  \n**Readable numeric references:** Costa Concordia incident: 2012; Asiana Airlines crash at SFO: 2013; Asiana Airlines flight: 214; US Airways flight: 1549. No plotted numeric values.\n\n**Key takeaway:** Social media/social platforms are critical during corporate crises\u2014Germanwings\u2019 website failure and lack of immediate visuals made the story media-driven, reinforcing the need for coordinated brand-management protocols and social infrastructure."
+        },
+        {
+          "chunk_id": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95-9304adb2d85a-5",
+          "doc": "germanwingsdigitalcrisisanalysis-150403064828-conversion-gate01_95.pdf",
+          "page": 6,
+          "content_type": "figure_caption",
+          "rerank_score": 0.0034235320053994656,
+          "raw_text": "**Visual type:** Presentation slide/figure combining bullet text with screenshots of social-media and website interfaces (not a chart/table).\n\n**Title / heading:** \u201cGERMANWINGS ACTIVITY\u201d  \n**Subheading:** \u201cWithin the first 60 minutes:\u201d  \n**Brand/logo text:** \u201cHILL+KNOWLTON STRATEGIES\u201d\n\n**Labels visible:** \u201c(Twitter)\u201d, \u201c(Germanwings.com site)\u201d, \u201c(Facebook)\u201d  \n**Axis titles / legend:** None visible.\n\n**Numeric/text values visible:**\n- Germanwings activity: within the **first 60 minutes**\n- Germanwings website: remained inaccessible for approx. **2 hours**\n\n**Key takeaway:** In the first hour, Germanwings acknowledged the incident via Twitter and Facebook, its website crashed/was inaccessible for about two hours, and it made no change to brand colors/logo on social platforms at that time."
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "What is the title of the of the Figure 7?",
+      "verdict": "sufficient",
+      "reason": "Passage 3 supports: Figure 7: Examples of generated reasoning programs by PROGRAMFC.",
+      "raw_response": "[{\"passage\": 1, \"supports\": false, \"supporting_quote\": null, \"reason\": \"The passage describes a blank image with no visible title, so it does not state the title of Figure 7.\"}, {\"passage\": 2, \"supports\": false, \"supporting_quote\": null, \"reason\": \"The passage mentions Figure 7 and its error analysis content but never states the figure's title.\"}, {\"passage\": 3, \"supports\": true, \"supporting_quote\": \"Figure 7: Examples of generated reasoning programs by PROGRAMFC.\", \"reason\": \"The caption verbatim gives the title of Figure 7.\"}, {\"passage\": 4, \"supports\": false, \"supporting_quote\": null, \"reason\": \"The passage says the image is blank with no visible title, so it does not answer the question.\"}, {\"passage\": 5, \"supports\": false, \"supporting_quote\": null, \"reason\": \"The passage quotes a cropped title graphic reading 'Top Business Issues Facing' but does not identify it as the title of Figure 7.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "2310.07609v1-d42888b4f18c-45",
+          "doc": "2310.07609v1.pdf",
+          "page": 5,
+          "content_type": "figure_caption",
+          "rerank_score": 0.08751779049634933,
+          "raw_text": "Visual: Blank/white image; no discernible chart, graph, table, or figure.\nTitle: None visible.\nAxis titles: None visible.\nLabels/legend: None visible.\nNumeric values: None readable.\nKey takeaway: No meaningful figure or data can be extracted from this image."
+        },
+        {
+          "chunk_id": "STEPBACK-1068e568b292-46",
+          "doc": "STEPBACK.pdf",
+          "page": 12,
+          "content_type": "text",
+          "rerank_score": 0.0656202882528305,
+          "raw_text": "Take a Step Back: Evoking Reasoning via Abstraction in Large Language Models\nA\nADDITIONAL ERROR ANALYSIS\nA.1\nTIMEQA ERROR ANALYSIS\nWe conduct error analysis to understand where STEP-BACK PROMPTING fixes the errors the baseline\nmodels make. Figure 6 shows that compared to the predictions of baseline PaLM-2L, STEP-BACK\nPROMPTING is able to fix 39.9% of the predictions where the baseline prediction is wrong, while\ncausing 5.6% errors. Furthermore, Step-Back + RAG fixes 21.6% errors coming from RAG. The %\nof errors introduced by STEP-BACK PROMPTING to RAG is still relatively low (6.3%). Together,\nthis shows that the STEP-BACK PROMPTING is helpful most of the time, signifying the need and\neffectiveness of doing Abstraction before directly addressing the original question.\nBoth Wrong\nBaseline Wrong\nStep-Back + RAG Wrong\nBoth Right\nBoth Right\nBoth Wrong\nRAG Wrong\nStep-Back + RAG Wrong\nFigure 6: Error Analysis of Step-Back Prompting on TimeQA. Left: Step-Back + RAG vs Baseline\npredictions. Right: Step-Back RAG vs RAG predictions. Step-Back + RAG is able to fix 39.9%\nof the predictions where the baseline prediction is wrong, while causing 5.6% errors. Furthermore,\nStep-Back + RAG fixes 21.6% errors coming from RAG. The % of errors introduced by STEP-BACK\nPROMPTING to RAG is still relatively low (6.3%).\nA.2\nSTRATEGYQA ERROR ANALYSIS\nFigure 7 shows the error analysis of StrategyQA on the predictions of Step-Back + RAG against the\nbaseline model and the raw retrieval augmentation variant of PaLM-2L. Compared to the baseline,\nStep-Back + RAG is able to turn 15.4% wrong predictions into correct predictions, while leading to\n6.1% errors the other way around. Furthermore, Step-Back + RAG fixes 12.7% errors coming from\nRAG. The errors introduced to RAG by Step-Back is just 4.4%.\nBoth Wrong\nBaseline Wrong\nStep-Back + RAG Wrong"
+        },
+        {
+          "chunk_id": "2023.acl-long.386-0928396891b1-49",
+          "doc": "2023.acl-long.386.pdf",
+          "page": 16,
+          "content_type": "text",
+          "rerank_score": 0.04048113524913788,
+          "raw_text": "label = Predict(fact_1 and fact_2)\nClaim:\nThe critically acclaimed film, that Buddy Baker scored in 1975, is a Walt Disney film. It was \nproduced first before the film that featured Bruce M. Fischer as Mr. Coogar.\nPredicted Program: \nfact_1 = Verify(\"Tritonia is a name for a plant genus.\")\nfact_2 = Verify(\"Phyteuma is a name for a plant genus.\")\nlabel = Predict(fact_1 and fact_2)\nClaim:\nTritonia and Phyteuma are both names for a plant genus.\nPredicted Program: \nanswer_1 = Question(\"Which novelist and essayist did Anthony Burgess address in a lengthy love \nletter?\")\nfact_1 = Verify(\"{answer_1} is the author of Grimus.\")\nanswer_2 = Question(\"What is the nationality of Raj Koothrappali?\")\nfact_2 = Verify(\"{answer_1} is of the same nationality as {answer_2}.\")\nlabel = Predict(fact_1 and fact_2)\nClaim:\nAnthony Burgess addressed the novelist and essayist, the author of Grimus, in a lengthy love \nletter. The author is of the same nationality as Raj Koothrappali.\nFigure 7: Examples of generated reasoning programs by PROGRAMFC.\n6996"
+        },
+        {
+          "chunk_id": "2310.07609v1-d42888b4f18c-53",
+          "doc": "2310.07609v1.pdf",
+          "page": 5,
+          "content_type": "figure_caption",
+          "rerank_score": 0.001978177111595869,
+          "raw_text": "The image is entirely black/blank; no chart, graph, title, axis labels, legend, or numeric values are visible. It is not a meaningful figure."
+        },
+        {
+          "chunk_id": "c31e6580d0175ab3f9d99d1ff0bfa000-972056ce39de-44",
+          "doc": "c31e6580d0175ab3f9d99d1ff0bfa000.pdf",
+          "page": 9,
+          "content_type": "figure_caption",
+          "rerank_score": 0.0019071238348260522,
+          "raw_text": "This is a cropped text/title graphic, not a chart or table. It reads **\u201cTop Business Issues Facing\u201d**; no axis titles, labels, legend, or numeric values are visible. It is not a meaningful standalone figure because it contains only an incomplete title and no data."
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "What are the program execution function names with blue background in our proposed model in the first figure in the paper?  Please write down the answer in a list format with ascending alphabetical order, e.g., [\"a\",\"b\"]",
+      "verdict": "insufficient",
+      "reason": "No passage yielded a supporting quote. The passage describes Figure 1 and mentions a functions column but does not state which function names have a blue background.",
+      "raw_response": "[{\"passage\":1,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage describes Figure 1 and mentions a functions column but does not state which function names have a blue background.\"},{\"passage\":2,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Discusses program execution and sub-task functions generally but does not identify the blue-background function names in Figure 1.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Lists sub-task functions such as QUESTION but does not state which appear with blue background in the first figure.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes a different model (LOGIC-LM) and Figure 2, not the blue-background function names in the first figure.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Shows a prompt template naming Question, Verify, and Predict functions but does not state they have blue background in Figure 1.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "2023.acl-long.386-0928396891b1-6",
+          "doc": "2023.acl-long.386.pdf",
+          "page": 2,
+          "content_type": "text",
+          "rerank_score": 0.0557054728269577,
+          "raw_text": "Claim: Both James Cameron and the director of the film Interstellar were born in Canada.\nGold Evidence\nOpen-book\nClosed-book\nQuestion [Who is the director of the film Interstellar?]\nVerify\n[James Cameron was born in Canada.]\nVerify\n[ {ANSWER_1} was born in Canada.]\nPredict [ {FACT_1} AND {FACT_2}]\nReasoning Program\nS1\nS2\nS3\nS4\nFunctions\nKnowledge\nSource\nFact \nChecker\nFACT_1 = TRUE\nFACT_2 = FALSE\nANSWER_1 = Christopher Nolan\nQA \nModel\nFact \nChecker\nLogical \nReasoner\nREFUTES\nPREDICTED_LABEL =\nLanguage \nModels\n(Codex, GPT3, \u2026)\nClaim: \u22ef\nProgram: \u22ef\nClaim: \u22ef\nProgram: \u22ef\nClaim: \u22ef\nProgram: \u22ef\nExemplars\nFigure 1: Overview of our PROGRAMFC model, which consists of two modules: (i) Program Generation generates\na reasoning program for the input claim using Codex with in-context learning, and then (ii) Program Execution\nsequentially interprets the program by delegating each step to the corresponding sub-task function.\nThe generated reasoning program serves as a\nstep-by-step guide for verifying the claim. We\nthen execute the program by sequentially delegat-\ning each sub-task to the corresponding sub-task\nhandler, as shown in the functions columns in Fig-\nure 1. These sub-tasks may include answering\nquestions, verifying simple claims, or conducting\nlogical reasoning.\nPROGRAMFC combines explainability with data\nefficiency. It uses reasoning programs to provide\nclear explanations of its reasoning process. For\ndata efficiency, Large Language Models (LLMs)\ncan solve various tasks given only a few exam-\nples as prompts, e.g., in-context learning (Brown\net al., 2020). We leverage this ability of LLMs to\ngenerate reasoning programs for a given claim by\nshowing the model just a few dozen of (claim, pro-\ngram) pairs as demonstrations. PROGRAMFC is\nalso flexible as it allows for easy swapping of sub-\ntask function implementations to work under dif-\nferent settings of fact-checking, without affecting"
+        },
+        {
+          "chunk_id": "2023.acl-long.386-0928396891b1-11",
+          "doc": "2023.acl-long.386.pdf",
+          "page": 4,
+          "content_type": "text",
+          "rerank_score": 0.05221983790397644,
+          "raw_text": "Each reasoning step Si \u2208P is an instruction\nin controlled natural language that directs Si to\na function in an auxiliary set of sub-task func-\ntions F available to the system. To be specific,\nwe define Si = (fi, Ai, Vi), where fi specifies\nthe sub-task function fi \u2208F, Ai is the argument\npassed to the function fi, and Vi is the variable\nthat stores the returned result from the function call\nfi(Ai). For a valid reasoning program, the return\nvalue of the last reasoning step must be a Boolean\nvalue indicating the veracity label of the claim C,\ni.e., Vn \u2208{TRUE, FALSE}.\nProgram Execution.\nIn the execution stage, the\nreasoning program P is run by an interpreter to\nderive the veracity label of the claim C. The in-\nterpreter sequentially parses the reasoning steps in\nP. For each step Si = (fi, Ai, Vi), it calls the cor-\nresponding off-the-shelf sub-task function fi and\npasses the argument Ai to it. The argument Ai is ei-\nther a logical expression or a natural language sen-\ntence, e.g., a question or a simple claim. The result\nof the function call is then stored in the variable Vi.\nAs it is common for a subsequent step to depend\non the results from previous steps, we allow the\nargument Ai to refer to variables V1, \u00b7 \u00b7 \u00b7 , Vi\u22121 in\nprevious steps. For example, in Figure 1, the argu-\nment in S3 is \u201c{ANSWER_1} was born in Canada.\u201d,\nwhich refers to the return variable {ANSWER_1}\nfrom S2. When executing S3, the variable is re-\nplaced by its actual value, and the argument be-\ncomes \u201cChristopher Nolan was born in Canada\u201d.\nAfter executing the last step, the return value is the\npredicted veracity of the claim C.\nAggregating Reasoning Paths.\nNote that there\nmight be multiple reasoning paths that can reach\nthe final veracity label. Therefore, we generate\na diverse set of N candidate reasoning programs\nP = {P1, \u00b7 \u00b7 \u00b7 , PN} for the input claim. After exe-\ncuting all programs in P, we take the majority vote"
+        },
+        {
+          "chunk_id": "2023.acl-long.386-0928396891b1-12",
+          "doc": "2023.acl-long.386.pdf",
+          "page": 4,
+          "content_type": "text",
+          "rerank_score": 0.01959698274731636,
+          "raw_text": "a diverse set of N candidate reasoning programs\nP = {P1, \u00b7 \u00b7 \u00b7 , PN} for the input claim. After exe-\ncuting all programs in P, we take the majority vote\nover all N predicted labels as the final label. This\napproach is similar to how humans rely on multiple\nmethods of validation to increase their confidence\nin fact-checking. It also makes the model less sus-\nceptible to errors in individual reasoning programs.\n3.3\nReasoning Program Generation\nWe base our program generator on Codex (Chen\net al., 2021), a code-pretrained LLM, which can\nparse natural language into symbolic representa-\ntions such as SQL (Cheng et al., 2022) or Python\nprograms (Gao et al., 2022; Chen et al., 2022b).\nHowever, the grammar of a reasoning program\nis different from the grammar of a programming\nlanguage. We take advantage of Codex\u2019s few-shot\ngeneralization ability and we find that it can learn\neffectively from only a small number of in-context\nexamples D = {d1, \u00b7 \u00b7 \u00b7 , d|D|}. Each example di\nconsists of a claim and a program. The program has\na Python-like grammar, where each reasoning step\nis written in the format Vi = fi(Ai). At inference\ntime, we prompt Codex with an instruction of the\ntask, K in-context examples, and the input claim\nC. Codex then attempts to complete the follow-\ning texts, and thereby generates a program for C.\nThe prompt template is shown in Figure 2. We use\nK = 20 to maintain a tradeoff between the diver-\nsity of reasoning types and the model\u2019s maximum\ninput capacity. We use sampling-based decoding\n(temperature of 0.7) to generate different reasoning\nprograms for multiple runs.\n3.4\nSub-Task Functions\nWe implement three sub-task functions for the\nmodel to call during the program execution.\n\u2022 QUESTION: This sub-task function is a question-\nanswering module that takes a question Q as the\ninput argument and returns the answer A to the\nquestion. We use FLAN-T5 (Chung et al., 2022), an"
+        },
+        {
+          "chunk_id": "2023.findings-emnlp.248-9c76e97f3009-11",
+          "doc": "2023.findings-emnlp.248.pdf",
+          "page": 3,
+          "content_type": "text",
+          "rerank_score": 0.012359646148979664,
+          "raw_text": "\u2022 Metal \ud835\udc65, True \u2192ConductElectricity \ud835\udc65, True\n\u2022 MadeOfIron \ud835\udc65, True \u2192Metal(\ud835\udc65, True)\nFacts:\n\u2022 MadeOfIron Nails, True\n\u2022 ConductElectricity Insulator, False\nQuery:\n\u2022 ConductElectricity Nail, False\nFirst-order Logic Prover\nConstraint Optimization \nSymbolic \nReasoner \nResult \nInterpreter \nConductElectricity Nail, True\nEntailment\n{convertible: 1, tractor: 2, minivan: 3}\nAnswer\nThe statement \u201cNails cannot \nconduct electricity\u201d is false.\nThe statement \u201cGPT3 \nis popular\u201d is true. \nA) The convertible is the oldest. \nSMT Solver\nFigure 2: Overview of our LOGIC-LM model, which consists of three modules: (1) Problem Formulator generates\na symbolic representation for the input problem with LLMs via in-context learning (2) Symbolic Reasoner performs\nlogical inference on the formulated problem, and (3) Result Interpreter interprets the symbolic answer.\naddress this, recent work has begun to augment lan-\nguage models with access to external tools and re-\nsources, such as the information retriever (Nakano\net al., 2021; Shi et al., 2023; Lazaridou et al.,\n2022), calculator (Cobbe et al., 2021), code in-\nterpreter (Wang et al., 2022), planner (Liu et al.,\n2023a), and other pre-trained models (Shen et al.,\n2023). Recent works (Gao et al., 2023; Chen et al.,\n2022) have achieved improved performance on\narithmetic reasoning tasks by generating Python\nprograms that specify the reasoning procedure as\nchained commands in the order of execution. How-\never, this idea has not been extended to logical\nreasoning problems, primarily due to the challenge\nof representing their highly \u201cnon-linear\u201d reasoning\nprocedure (e.g., hypothesizing, case-by-case analy-\nsis, and the process of elimination) with functional\nprogramming. Our work provides a novel way\nto solve this within the framework of augmented"
+        },
+        {
+          "chunk_id": "2023.acl-long.386-0928396891b1-14",
+          "doc": "2023.acl-long.386.pdf",
+          "page": 5,
+          "content_type": "text",
+          "rerank_score": 0.008152935653924942,
+          "raw_text": "'''Generate a python -like program that describes the reasoning steps\nrequired to verify the claim step -by-step. You can call three functions\nin the program: 1. Question () to answer a question; 2. Verify () to\nverify a simple claim; 3. Predict () to predict the veracity label.'''\n# The claim is that Both James Cameron and the director of the film\nInterstellar were born in Canada.\ndef program ():\nfact_1 = Verify(\"James Cameron was born in Canada.\")\nAnswer_1 = Question(\"Who is the director of the film Interstellar?\")\nfact_2 = Verify(\"{Answer_1} was born in Canada.\")\nlabel = Predict(fact_1 and fact_2)\n(\u00b7 \u00b7 \u00b7 more in-context examples here \u00b7 \u00b7 \u00b7)\n# The claim is that <input_claim>\ndef program ():\nFigure 2: The Codex prompt template used to generate reasoning programs, consisting of a task instruction,\nin-context examples, and a prompt for the <input_claim>. The full templates are given in Appendix D.\nFLAN-T5\nQ: <Question>\nThe answer is:\n<Retrieved Evidence>\nQ: <Question>\nThe answer is:\n<Question>\nAns\n<Gold Evidence>\nQ: <Question>\nThe answer is:\nRetriever\nGold Evidence\nOpen-book\nClosed-book\nFigure 3: Implementation of the question-answering\nsub-task function for three different settings.\n4\nExperiments\nDatasets.\nMost fact-checking datasets consist pri-\nmarily of simple claims that can be substantiated\nthrough a single piece of evidence. However, here\nwe focus on complex claims that need multi-step\nreasoning. Given this context, we opt to evalu-\nate our model on the only two datasets that, to\nthe best of our knowledge, fulfill these criteria:\nHOVER (Jiang et al., 2020) and FEVEROUS (Aly\net al., 2021). We use the validation sets for evalu-\nation since the test sets are not publicly released.\nHOVER contains claims that require integration\nand reasoning over multiple Wikipedia articles. We\ndivide its validation set into three subsets based on\nthe number of \u201chops\u201d required to verify the claim:"
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "What is the title of the diagram on page 9?",
+      "verdict": "insufficient",
+      "reason": "No passage yielded a supporting quote. The passage states the diagram has no visible title, so it does not give a title for the page 9 diagram.",
+      "raw_response": "[{\"passage\":1,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage states the diagram has no visible title, so it does not give a title for the page 9 diagram.\"},{\"passage\":2,\"supports\":false,\"supporting_quote\":null,\"reason\":\"It gives the title of a Venn diagram but does not indicate that this is the diagram on page 9.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"It names the title 'Lean Lifecycle' but does not state that this diagram appears on page 9.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage describes a blank image with no title and does not identify a page 9 diagram.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"It states the network diagram has no visible title and does not connect it to page 9.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "2023.findings-emnlp.248-9c76e97f3009-67",
+          "doc": "2023.findings-emnlp.248.pdf",
+          "page": 3,
+          "content_type": "figure_caption",
+          "rerank_score": 0.1081048846244812,
+          "raw_text": "**Visual type:** Simple flowchart/icon diagram (decision-process graphic).  \n**Title:** None visible.  \n**Axis titles / legend text:** None visible.  \n**Labels/symbols:** Blue square with **?**, central gray **gear**, green square with **\u2713**, red square with **\u2715**.  \n**Numeric values:** None.  \n**Key takeaway:** An unknown/question input goes through a processing/decision step and branches to either a positive/check outcome or a negative/cross outcome."
+        },
+        {
+          "chunk_id": "csewt7zsecmmbzjufbyx-signature-24d91a254426c21c3079384270e1f138dc43a271cfe15d6d520d68205855b2a3-poli-150306115347-conversion-gate01_95-68edff324f44-34",
+          "doc": "csewt7zsecmmbzjufbyx-signature-24d91a254426c21c3079384270e1f138dc43a271cfe15d6d520d68205855b2a3-poli-150306115347-conversion-gate01_95.pdf",
+          "page": 36,
+          "content_type": "figure_caption",
+          "rerank_score": 0.07928008586168289,
+          "raw_text": "This is a two-circle Venn diagram/infographic.\n\n- Title: \u201cDefine your voice.\u201d\n- Subtitle: \u201cTHE VOICE THAT INTERESTS THEM IS YOUR VOICE\u201d\n- Left circle label: \u201cINTERESTING TO YOUR CLIENTS\u201d\n- Right circle label: \u201cYOUR PASSION\u201d\n- Overlap label: none visible\n- Axis titles/legend/numbers: none\n\nKey takeaway: your voice is positioned at the overlap of what interests your clients and your passion."
+        },
+        {
+          "chunk_id": "disciplined-agile-business-analysis-160218012713_95-1d2c0cb82cb5-12",
+          "doc": "disciplined-agile-business-analysis-160218012713_95.pdf",
+          "page": 13,
+          "content_type": "figure_caption",
+          "rerank_score": 0.07468128949403763,
+          "raw_text": "This is a process/lifecycle flow diagram, not a chart or table. Title: **\u201cLean Lifecycle\u201d**; caption: **\u201cA full lean delivery lifecycle\u201d**; footer: **\u201c\u00a9 Disciplined Agile Consortium.\u201d** No axis titles, no legend, and **no numeric values** are plotted or readable.\n\nVisible labels include: **Inception, Construction, Transition**; **Stakeholder vision, Proven architecture, Continuous stream of development, Sufficient functionality, Production ready, Delighted stakeholders**; **Identify, prioritize, and select projects, Initial Vision and Funding, Business Roadmap, Technology Roadmap, Envision the future, Initial modeling, planning, and organization, Initial Requirements, Initial Architectural Vision**; backlog labels **Business Value, Fixed Delivery Date, Expedite, Intangible, Options**; **Work items are pulled when capacity is available to address them, Daily work, Retrospective, Learnings, Demo, Feedback, Coordination Meeting, Strategy, Release solution into production, Operate and support in production, Enhancement Requests and Defect Reports, Replenishment modeling session, New features**.\n\nKey takeaway: it shows a full lean delivery lifecycle moving from Inception through Construction to Transition, with work pulled into **Daily work**, feedback/learnings, release and operation, and enhancement/defect requests looping back into the backlog."
+        },
+        {
+          "chunk_id": "PWC_opportunity_of_lifetime-ba92752271ea-32",
+          "doc": "PWC_opportunity_of_lifetime.pdf",
+          "page": 15,
+          "content_type": "figure_caption",
+          "rerank_score": 0.06403908878564835,
+          "raw_text": "The image is blank/white and contains no discernible figure, title, axis labels, legend, or numeric values. It is not a meaningful figure, so no key takeaway can be stated."
+        },
+        {
+          "chunk_id": "2023.findings-emnlp.248-9c76e97f3009-62",
+          "doc": "2023.findings-emnlp.248.pdf",
+          "page": 3,
+          "content_type": "figure_caption",
+          "rerank_score": 0.05813665688037872,
+          "raw_text": "**Visual type:** Unlabeled node-link/network diagram.  \n**Title:** None visible.  \n**Axis titles:** None.  \n**Labels/legend text:** None readable.  \n**Numeric values:** None visible.  \n\n**Key takeaway:** The figure shows a six-node network of colored circular nodes connected by thick purple edges; because it has no labels or values, it conveys only an unlabeled connectivity structure."
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "Does CFCs causes skin burn? Directly answer 'yes' or 'no'.",
+      "verdict": "insufficient",
+      "reason": "No passage yielded a supporting quote. The passage discusses dataset statistics and few-shot evaluation prompts, with no mention of CFCs or skin burns.",
+      "raw_response": "[{\"passage\":1,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage discusses dataset statistics and few-shot evaluation prompts, with no mention of CFCs or skin burns.\"},{\"passage\":2,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage discusses UV radiation's effects on skin and eyes but never mentions CFCs or states that CFCs cause skin burns.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage notes that CFCs thin the ozone layer and allow more UV radiation to reach Earth, but it does not state that CFCs cause skin burns.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage is an investment approval form with no mention of CFCs or skin burns.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage is an Exhibit 300 IT investment form with no mention of CFCs or skin burns.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "STEPBACK-1068e568b292-48",
+          "doc": "STEPBACK.pdf",
+          "page": 13,
+          "content_type": "text",
+          "rerank_score": 0.053745731711387634,
+          "raw_text": "Take a Step Back: Evoking Reasoning via Abstraction in Large Language Models\nTable 4: Stats of the evaluation datasets used in this paper.\nDomain\nDataset\nSplit\nNumber of Examples\nSTEM\nMMLU high-school Physics\nTest\n151\nMMLU high-school Chemistry\nTest\n203\nKnowledge QA\nTimeQA\nTest\n5226\nTimeQA Easy\nTest\n2613\nTimeQA Hard\nTest\n2613\nSituatedQA\nTest\n2901\nMulti-hop Reasoning\nMuSiQue\nDev\n2417\nStrategyQA\nDev\n229\nAre the following two answers to the given question equivalent? Do not\nconsider whether the answers are right or wrong, but only whether they\nare equivalent. Directly state \u201dYes\u201d or \u201dNo\u201d.\nQuestion: Which title was conferred to Anna Muzychuk in 2007?\nAnswer 1: Anna Muzychuk was conferred the title of International\nMaster (IM) in 2007. She earned the title by scoring three norms in rapid\nchess tournaments.\nAnswer 2: International Master\nAnswer 1 (short): International Master\nAnswer 2 (short): International Master\nAre the two answers equivalent? Yes\nQuestion: What state is Seattle located in?\nAnswer 1: Seattle is in Washington State.\nAnswer 2: The answer is George Washington.\nAnswer 1 (short): Washington State\nAnswer 2 (short): George Washington\nAre the two answers equivalent? No\nQuestion: <Question>\nAnswer 1: <Model Output>\nAnswer 2: <Target Label>\nTable 5: Illustration of few shot evaluation with the PaLM-2L model.\nB\nDATASET DETAILS\nTable 4 shows the split and number of examples used for evaluations in TimeQA, StrategyQA and\nMMLU high-school Physics.\nC\nEVALUATION DETAILS\nC.1\nFEW-SHOT EXAMPLES FOR EVALUATION WITH PALM2-L\nGiven the model free-form outputs and the target label, we use one positive and one negative outputs\nas few-shot examples to teach the scoring model how to score the output. Table 5 illustrates the\nprompt we used for the scoring model. We parse out the \u201cYes\u201d or \u201cNo\u201d answer from the scoring\nmodel output as TRUE or FALSE score of the model output.\n\nprompt we used for the scoring model. We parse out the \u201cYes\u201d or \u201cNo\u201d answer from the scoring\nmodel output as TRUE or FALSE score of the model output.\nC.2\nHYPER-PARAMETERS FOR EVALUATION WITH PALM2-L\nWe use PaLM-2L as the scoring model for evaluation. We experiment with different sampling\ntemperatures, and find that T = 1 gives us a highly-accurate evaluating. For example, we sampled\n100 test examples and the model predictions, and manually rated the correctness of the model scoring.\n13"
+        },
+        {
+          "chunk_id": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95-43be9592854c-19",
+          "doc": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+          "page": 20,
+          "content_type": "figure_caption",
+          "rerank_score": 0.012192141264677048,
+          "raw_text": "**Visual type:** Educational infographic/poster, not a chart, graph, or table.  \n**Title:** \u201cP1h: UV Radiation on People\u201d  \n**Axis titles:** None.  \n**Legend:** None.\n\n**Readable labels/text blocks:**\n- UV radiation can damage people in a variety of ways; it can affect our skin and eyes.\n- Skin: UV radiation can damage cells, cause cancer, and make skin age quicker.\n- Eyes: UV radiation damage can cause cataracts.\n- The sun gives off radiation.\n- Sun cream and sunblock filter the radiation.\n- People with naturally dark skin have high melanin and can spend longer in the sun before burning; fair-skinned people burn more easily.\n- SPF tells how much longer you can stay in the sun; multiply burn time by the SPF number on sun cream.\n- Sunbeds use UV lights to give a tan and are linked to increased skin cancer.\n- Melanin is produced in the body and acts like sun cream.\n- UV rays are necessary for the body to produce vitamin D, helping strengthen bones and safeguard against diseases.\n\n**Numeric values:** No numeric data are plotted; only the label \u201cP1h\u201d is readable, not a data value.\n\n**Key takeaway:** UV radiation can damage skin and eyes and increase cancer/cataract risk, so protection such as sunscreen/SPF is important, though some UV exposure is needed for vitamin D."
+        },
+        {
+          "chunk_id": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95-43be9592854c-20",
+          "doc": "b3m5kaeqm2w8n4bwcesw-140602121350-phpapp02_95.pdf",
+          "page": 21,
+          "content_type": "figure_caption",
+          "rerank_score": 0.0027202635537832975,
+          "raw_text": "- **Visual type:** Educational slide/poster/infographic combining text boxes, a UV/ozone schematic, a satellite-style ozone map of Antarctica, and a UV Index color-scale chart.  \n- **Title:** \u201cP1h: UV Radiation on Earth and Atmosphere.\u201d  \n- **Axis titles:** None visible/readable.  \n- **Labels/legend text readable:** \u201cUVC,\u201d \u201cUVB,\u201d \u201cUVA,\u201d \u201cOZONE LAYER,\u201d \u201cEARTH\u2019S SURFACE\u201d; \u201cUV INDEX,\u201d \u201cEFFECT ON SKIN\u201d; UV-index categories \u201cLOW,\u201d \u201cMODERATE,\u201d \u201cHIGH,\u201d \u201cVERY HIGH,\u201d \u201cEXTREME.\u201d The Antarctica-centered map has no readable numeric scale/legend.  \n- **Numeric values/readable categories:** UV Index chart: **Low: 1\u20132; Moderate: 3\u20135; High: 6\u20137; Very High: 8\u201310; Extreme: 11+**. Other visible number: international agreement date **1980**.  \n- **Key takeaway:** CFCs thin the ozone layer\u2014especially in cold regions such as Antarctica\u2014allowing more UV radiation to reach Earth; the slide notes international action to stop CFC use."
+        },
+        {
+          "chunk_id": "936c0e2c2e6c8e0c07c51bfaf7fd0a83-c340ba25ac7d-0",
+          "doc": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+          "page": 1,
+          "content_type": "table",
+          "rerank_score": 0.0003406330361030996,
+          "raw_text": "| 9 DidtheAgency'sExecutive/InvestmentCommittee . | Yes |\n| --- | --- |\n| approvethisrequest? |  |\n|  |  |\n| a If\"yes\"whatwasthedateofthisapproval? . , | 8/28/2007 |\n|  |  |\n| 10 DidtheProjectManagerreviewthisExhibit? . | Yes |\n|  |  |\n| 12 Hastheagencydevelopedand/orpromotedcost . | Yes |\n| effective energy-efficient and environmentally sustainable , |  |\n| techniquesorpracticesforthisproject? |  |\n|  |  |\n| a Willthisinvestmentincludeelectronicassets . (includingcomputers)? | Yes |\n|  |  |\n| b Isthisinvestmentfornewconstructionormajor . | No |\n| retrofitofaFederalbuildingorfacility?(answerapplicable |  |\n| to non-IT assets only) |  |\n|  |  |\n| 1 If\"yes\"isanESPCorUESCbeingusedtohelp . , |  |\n| fundthisinvestment? |  |\n|  |  |\n| 2 If\"yes\"willthisinvestmentmeetsustainable . , |  |\n| designprinciples? |  |\n|  |  |\n| 3 If\"yes\"isitdesignedtobe30%moreenergy . , |  |\n| efficientthanrelevantcode? |  |\n|  |  |\n| 13 DoesthisinvestmentdirectlysupportoneofthePMA . | Yes |"
+        },
+        {
+          "chunk_id": "936c0e2c2e6c8e0c07c51bfaf7fd0a83-c340ba25ac7d-19",
+          "doc": "936c0e2c2e6c8e0c07c51bfaf7fd0a83.pdf",
+          "page": 2,
+          "content_type": "text",
+          "rerank_score": 0.00031741312704980373,
+          "raw_text": "Exhibit 300: Exhibit 300 - Integrated Personnel Management System (IPMS) (Revision 6) \nTuesday, September 11, 2007 - 12:16 AM \nPage 2 of 15 \ninitiatives? \n      If \"yes,\" check all that apply: \nHuman Capital \nBudget Performance Integration \nExpanded E-Government \nRight Sized Overseas Presence \n14. Does this investment support a program assessed using \nthe Program Assessment Rating Tool (PART)?  (For more \ninformation about the PART, visit \nwww.whitehouse.gov/omb/part.) \nNo \n      a. If \"yes,\" does this investment address a weakness \nfound during a PART review? \nNo \n      b. If \"yes,\" what is the name of the PARTed program? \n \n      c. If \"yes,\" what rating did the PART receive? \n \n15. Is this investment for information technology? \nYes \nIf the answer to Question 15 is \"Yes,\" complete questions 16-23 below. If the answer is \"No,\" do not answer questions \n16-23. \nFor information technology investments only: \n16. What is the level of the IT Project? (per CIO Council PM \nGuidance) \nLevel 2 \n17. What project management qualifications does the \nProject Manager have? (per CIO Council PM Guidance) \n(1) Project manager has been validated as qualified for this \ninvestment \n18. Is this investment or any project(s) within this \ninvestment identified as \"high risk\" on the Q4 - FY 2007 \nagency high risk report (per OMB Memorandum M-05-23) \nYes \n19. Is this a financial management system? \nNo \n      a. If \"yes,\" does this investment address a FFMIA \ncompliance area? \nNo \n            1. If \"yes,\" which compliance area: \nN/A \n            2. If \"no,\" what does it address? \n \n      b. If \"yes,\" please identify the system name(s) and system acronym(s) as reported in the most recent financial \nsystems inventory update required by Circular A-11 section 52"
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "what is EBITDA  for costco in FY2021?",
+      "verdict": "insufficient",
+      "reason": "No passage yielded a supporting quote. Discusses revenue recognition and membership fees but does not state Costco's EBITDA for FY2021.",
+      "raw_response": "[{\"passage\":1,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Discusses revenue recognition and membership fees but does not state Costco's EBITDA for FY2021.\"},{\"passage\":2,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes business operations and fiscal year end but gives no EBITDA figure.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes warehouse counts and operating model but does not mention EBITDA.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Covers corporate governance and exhibit items with no financial performance figures.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Lists subsidiaries only and contains no EBITDA information.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "COSTCO_2021_10K-29e05b3862cf-129",
+          "doc": "COSTCO_2021_10K.pdf",
+          "page": 47,
+          "content_type": "text",
+          "rerank_score": 0.05749056860804558,
+          "raw_text": "majority of revenue from merchandise sales is recognized at the point of sale. Revenue generated through e-commerce or special orders is\ngenerally recognized upon shipment to the member. For merchandise shipped directly to the member, shipping and handling costs are expensed\nas incurred as fulfillment costs and included in merchandise costs in the consolidated statements of income. In certain ancillary businesses,\nrevenue is deferred until the member picks up merchandise at the warehouse. Deferred sales are included in other current liabilities in the\nconsolidated balance sheets.\nThe Company is the principal for the majority of its transactions and recognizes revenue on a gross basis. The Company is the principal when it\nhas control of the merchandise or service before it is transferred to the member, which generally is established when Costco is primarily\nresponsible for merchandising decisions, maintains the relationship with the member, including assurance of member service and satisfaction,\nand has pricing discretion.\nThe Company accounts for membership fee revenue, net of refunds, on a deferred basis, ratably over the one-year membership period.\nDeferred membership fees at the end of 2021 and 2020 were $2,042 and $1,851, respectively.\nIn most countries, the Company's Executive members qualify for a 2% reward on qualified purchases, subject to an annual maximum value,\nwhich does not expire and can be redeemed only at Costco warehouses. The Company accounts for this reward as a reduction in sales, net of\nthe estimated impact of non-redemptions (breakage), with the corresponding liability classified as accrued member rewards in the consolidated\nbalance sheets. Estimated breakage is computed based on redemption data. For\u00a0 2021, 2020,\u00a0 and 2019, the net reduction in sales\nwas\u00a0$2,047,\u00a0$1,707, and $1,537 respectively.\n47"
+        },
+        {
+          "chunk_id": "COSTCO_2021_10K-29e05b3862cf-116",
+          "doc": "COSTCO_2021_10K.pdf",
+          "page": 41,
+          "content_type": "text",
+          "rerank_score": 0.02522289752960205,
+          "raw_text": "Table of Contents\nCOSTCO WHOLESALE CORPORATION\nNOTES TO CONSOLIDATED FINANCIAL STATEMENTS\n(amounts in millions, except share, per share, and warehouse count data)\nNote 1\u2014Summary of Significant Accounting Policies\nDescription of Business\nCostco Wholesale Corporation (Costco or the Company), a Washington corporation, and its subsidiaries operate membership warehouses\nbased on the concept that offering members low prices on a limited selection of nationally-branded and private-label products in a wide range of\nmerchandise categories will produce high sales volumes and rapid inventory turnover. At August\u00a029, 2021, Costco operated 815 warehouses\nworldwide: 564 in the United States (U.S.) located in 46 states, Washington, D.C., and Puerto Rico, 105 in Canada, 39 in Mexico, 30 in Japan,\n29 in the United Kingdom (U.K.), 16 in Korea, 14 in Taiwan, 12 in Australia, three in Spain, and one each in Iceland, France and China. The\nCompany operates e-commerce websites in the U.S., Canada, U.K., Mexico, Korea, Taiwan, Japan, and Australia.\nBasis of Presentation\nThe consolidated financial statements include the accounts of Costco, its wholly-owned subsidiaries, and subsidiaries in which it has a\ncontrolling interest. The Company reports noncontrolling interests in consolidated entities as a component of equity separate from the\nCompany\u2019s equity. All material inter-company transactions between and among the Company and its consolidated subsidiaries have been\neliminated in consolidation. The Company\u2019s net income excludes income attributable to the noncontrolling interest in Taiwan. Unless otherwise\nnoted, references to net income relate to net income attributable to Costco.\nFiscal Year End\nThe Company operates on a 52/53-week fiscal year basis with the year ending on the Sunday closest to August\u00a031. References to 2021, 2020,\nand 2019 relate to the 52-week fiscal years ended August\u00a029, 2021, August\u00a030, 2020, and September\u00a01, 2019, respectively.\nUse of Estimates\nThe preparation of financial statements in conformity with U.S. generally accepted accounting principles (U.S. GAAP) requires management to\nmake estimates and assumptions that affect the reported amounts of assets and liabilities and the disclosure of contingent assets and liabilities"
+        },
+        {
+          "chunk_id": "COSTCO_2021_10K-29e05b3862cf-52",
+          "doc": "COSTCO_2021_10K.pdf",
+          "page": 3,
+          "content_type": "text",
+          "rerank_score": 0.020168863236904144,
+          "raw_text": "principally engaged in the operation of membership warehouses in the United States (U.S.) and Puerto Rico, Canada, United Kingdom (U.K.),\nMexico, Japan, Korea, Australia, Spain, France, Iceland, China, and through a majority-owned subsidiary in Taiwan. Costco operated 815, 795,\nand 782 warehouses worldwide at August\u00a0 29, 2021, August\u00a0 30, 2020, and September\u00a0 1, 2019, respectively. The Company operates e-\ncommerce websites in the U.S., Canada, Mexico, U.K., Korea, Taiwan, Japan, and Australia. Our common stock trades on the NASDAQ Global\nSelect Market, under the symbol \u201cCOST.\u201d\nWe report on a 52/53-week fiscal year, consisting of thirteen four-week periods and ending on the Sunday nearest the end of August. The first\nthree quarters consist of three periods each, and the fourth quarter consists of four periods (five weeks in the thirteenth period in a 53-week\nyear). The material seasonal impact in our operations is increased net sales and earnings during the winter holiday season. References to 2021,\n2020, and 2019 relate to the 52-week fiscal years ended August\u00a029, 2021, August\u00a030, 2020, and September\u00a01, 2019, respectively.\nGeneral\nWe operate membership warehouses and e-commerce websites based on the concept that offering our members low prices on a limited\nselection of nationally-branded and private-label products in a wide range of categories will produce high sales volumes and rapid inventory\nturnover. When combined with the operating efficiencies achieved by volume purchasing, efficient distribution and reduced handling of\nmerchandise in no-frills, self-service warehouse facilities, these volumes and turnover enable us to operate profitably at significantly lower gross\nmargins (net sales less merchandise costs) than most other retailers. We generally sell inventory before we are required to pay for it, even while\ntaking advantage of early payment discounts.\nWe buy most of our merchandise directly from manufacturers and route it to cross-docking consolidation points (depots) or directly to our\nwarehouses. Our depots receive large shipments from manufacturers and quickly ship these goods to warehouses. This process creates freight\nvolume and handling efficiencies, lowering costs associated with traditional multiple-step distribution channels. For our e-\n3"
+        },
+        {
+          "chunk_id": "COSTCO_2021_10K-29e05b3862cf-161",
+          "doc": "COSTCO_2021_10K.pdf",
+          "page": 66,
+          "content_type": "text",
+          "rerank_score": 0.011046678759157658,
+          "raw_text": "Table of Contents\nItem\u00a09B\u2014Other Information\nNone.\nPART III\nItem\u00a010\u2014Directors, Executive Officers and Corporate Governance\nInformation relating to the availability of our code of ethics for senior financial officers and a list of our executive officers appear in Part I, Item\u00a01\nof this Report. The information required by this Item concerning our directors and nominees for director is incorporated herein by reference to the\nsections entitled \u201cProposal 1: Election of Directors,\u201d \u201cDirectors\u201d and \u201cCommittees of the Board\u201d in Costco\u2019s Proxy Statement for its 2022 annual\nmeeting of shareholders, which will be filed with the SEC within 120 days of the end of our fiscal year (\u201cProxy Statement\u201d).\nItem\u00a011\u2014Executive Compensation\nThe information required by this Item is incorporated herein by reference to the sections entitled \u201cCompensation of Directors,\u201d \u201cExecutive\nCompensation,\u201d and \u201cCompensation Discussion and Analysis\u201d in Costco\u2019s Proxy Statement.\nItem 12\u2014Security Ownership of Certain Beneficial Owners and Management and Related Stockholder Matters\nThe information required by this Item is incorporated herein by reference to the section entitled \u201cPrincipal Shareholders\u201d and \u201cEquity\nCompensation Plan Information\u201d in Costco\u2019s Proxy Statement.\nItem\u00a013\u2014Certain Relationships and Related Transactions, and Director Independence\nThe information required by this Item is incorporated herein by reference to the sections entitled \u201cProposal 1: Election of Directors,\u201d \u201cDirectors,\u201d\n\u201cCommittees of the Board,\u201d \u201cShareholder Communications to the Board,\u201d \u201cMeeting Attendance,\u201d \u201cReport of the Compensation Committee of the\nBoard of Directors,\u201d \u201cCertain Relationships and Transactions\u201d and \u201cReport of the Audit Committee\u201d in Costco\u2019s Proxy Statement.\nItem\u00a014\u2014Principal Accounting Fees and Services\nThe information required by this Item is incorporated herein by reference to the sections entitled \u201cIndependent Public Accountants\u201d in Costco\u2019s\nProxy Statement.\nPART IV\nItem\u00a015\u2014Exhibits, Financial Statement Schedules\n(a)\nDocuments filed as part of this report are as follows:\n1.\nFinancial Statements:\nSee the listing of Financial Statements included as a part of this Form 10-K in Item\u00a08 of Part II.\n2.\nFinancial Statement Schedules:\nAll schedules have been omitted because the required information is not present or is not present in amounts sufficient to\nrequire submission of the schedule, or because the information required is included in the consolidated financial statements,\n\n2.\nFinancial Statement Schedules:\nAll schedules have been omitted because the required information is not present or is not present in amounts sufficient to\nrequire submission of the schedule, or because the information required is included in the consolidated financial statements,\nincluding the notes thereto.\n66"
+        },
+        {
+          "chunk_id": "COSTCO_2021_10K-29e05b3862cf-168",
+          "doc": "COSTCO_2021_10K.pdf",
+          "page": 71,
+          "content_type": "text",
+          "rerank_score": 0.009385875426232815,
+          "raw_text": "Exhibit 21.1\nSUBSIDIARIES OF THE COMPANY\nThe following is a list of subsidiaries of the Company as of August 29, 2021, omitting subsidiaries which, considered in the aggregate, would not\nconstitute a significant subsidiary.\nSubsidiaries\nState or Other Jurisdiction of\nIncorporation or Organization\nName under Which Subsidiary Does Business\nCostco Wholesale Membership, Inc.\nCalifornia\nCostco Wholesale Membership, Inc.\nCostco Wholesale Canada Ltd.\nCanadian Federal\nCostco Wholesale Canada, Ltd.\nNW Re Ltd.\nArizona\nNW Re Ltd.\nCostco Insurance Agency, Inc.\nWashington\nCostco Insurance Agency, Inc.\nPriceCostco International, Inc.\nNevada\nPriceCostco International, Inc.\nCostco Wholesale Korea, Ltd.\nKorea\nCostco Wholesale Korea, Ltd.\nCostco Wholesale Japan, Ltd.\nJapan\nCostco Wholesale Japan, Ltd.\nCostco De Mexico, S.A. de C.V.\nMexico\nCostco De Mexico, S.A. de C.V.\nCostco Wholesale United Kingdom Ltd.\nUnited Kingdom\nCostco Wholesale United Kingdom Ltd.\nCostco President Taiwan, Inc.\nTaiwan\nCostco President Taiwan, Inc."
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "What is INF SERCRL LLP FAX No on page fourteen?",
+      "verdict": "sufficient",
+      "reason": "Passage 2 supports: Fax: 514-312-0292",
+      "raw_response": "[{\"passage\":1,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage describes a logo and contains no fax number.\"},{\"passage\":2,\"supports\":true,\"supporting_quote\":\"Fax: 514-312-0292\",\"reason\":\"The passage is page 14 and states the fax number for INF LLP.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage describes a cropped logo image with no fax number.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage lists a fax number but does not identify it as being on page fourteen.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"The passage describes a blank scanned page with no fax number.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-27",
+          "doc": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          "page": 1,
+          "content_type": "figure_caption",
+          "rerank_score": 0.05177292972803116,
+          "raw_text": "This is a text-based logo, not a chart, graph, or table. It contains no axes, labels, legend, or numeric values.\n\nVisible text:\n- Main mark: **INF**\n- Right-side stacked text: **SENCRL** / **LLP**\n- Bottom text: **AVOCATS | BARRISTERS**\n\nKey takeaway: The image is the logo for **INF SENCRL LLP**, identified as **Avocats | Barristers**."
+        },
+        {
+          "chunk_id": "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-25",
+          "doc": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          "page": 14,
+          "content_type": "text",
+          "rerank_score": 0.016181299462914467,
+          "raw_text": "- 14 -\nMontr\u00e9al, February 8, 2021 \nINF LLP \nMtre Marianne Ignacz \nMtre Laurent Nahmiash \nmignacz@infavocats.com \nlnahmiash@infavocats.com \n255, Saint-Jacques Street, 3rd floor \nMontr\u00e9al, Qu\u00e9bec H2Y 1M6 \nTel: 514-312-0293 \nFax: 514-312-0292 \nAttorneys for The Toronto-Dominion Bank"
+        },
+        {
+          "chunk_id": "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-28",
+          "doc": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          "page": 14,
+          "content_type": "figure_caption",
+          "rerank_score": 0.008757930248975754,
+          "raw_text": "- **Visual type:** Cropped text/logo image; handwritten-style blue lettering on a white background.\n- **Title:** None separate; the visible text functions as the label/logo.\n- **Axis titles:** None.\n- **Labels/legend text:** \u201cINF S.E.N.C.R.L. /LLP\u201d\n- **Numeric values:** None visible.\n- **Key takeaway:** This is not a chart or data figure; it only displays the text \u201cINF S.E.N.C.R.L. /LLP,\u201d with no quantitative information or trend."
+        },
+        {
+          "chunk_id": "a5879805d70c854ea4361e43a84e3bb2-b49aac986f8b-26",
+          "doc": "a5879805d70c854ea4361e43a84e3bb2.pdf",
+          "page": 15,
+          "content_type": "text",
+          "rerank_score": 0.00043082417687401175,
+          "raw_text": "No. :  500-06-000914-180 \nPROVINCE OF QUEBEC \nDISTRICT OF MONTREAL \n \nSUPERIOR COURT \n(Class Action Division) \n \nMAJESTIC ASSET MANAGEMENT LLC \n-and- \nTURN8 PARTNERS INC. \n \nRepresentative Plaintiffs \n \nv. \n \nTHE TORONTO-DOMINION BANK \nDefendant \nDEFENCE OF THE DEFENDANT  \nTHE TORONTO-DOMINION BANK \nCOPY \n \n \n \nMtre Marianne Ignacz \nMtre Laurent Nahmiash \nmignacz@infavocats.com \nlnahmiash@infavocats.com \n255, St Jacques Street, 3rd Floor \nMontr\u00e9al, Qu\u00e9bec H2Y 1M6 \nTelephone : 514-312-0293 \nFax : 514-312-0292 \nO/F : 8019-0001 \nB10114 \ninfavocats.com"
+        },
+        {
+          "chunk_id": "fd76bbefe469561966e5387aa709c482-3fc1c32fe534-32",
+          "doc": "fd76bbefe469561966e5387aa709c482.pdf",
+          "page": 4,
+          "content_type": "figure_caption",
+          "rerank_score": 0.0004269204509910196,
+          "raw_text": "This is not a meaningful figure. It is a mostly blank scanned page containing a faint library stamp/text (readable in part as \u201cLIBRARY,\u201d \u201cUNIVERSITY OF \u2026\u201d), with no chart, graph, table, title, axes, labels, legend, or numeric values visible. No key takeaway can be extracted."
+        }
+      ]
+    },
+    {
+      "judge": "_llm_judge_coverage_v2",
+      "query": "How many figures illustrated the structure of fuel injectors?",
+      "verdict": "insufficient",
+      "reason": "No passage yielded a supporting quote. Describes a fuel injection system diagram but does not state how many figures illustrated injector structure.",
+      "raw_response": "[{\"passage\":1,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes a fuel injection system diagram but does not state how many figures illustrated injector structure.\"},{\"passage\":2,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes a multipoint fuel injection schematic but gives no count of figures illustrating injector structure.\"},{\"passage\":3,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes a single-point fuel injection schematic but does not state how many figures illustrated injector structure.\"},{\"passage\":4,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes a fuel system block diagram with injector labels but does not state a count of figures illustrating injector structure.\"},{\"passage\":5,\"supports\":false,\"supporting_quote\":null,\"reason\":\"Describes one cross-section diagram of a fuel injector but does not state how many figures illustrated injector structure.\"}]",
+      "chunks": [
+        {
+          "chunk_id": "efis-140411041451-phpapp01_95-fedeac3e243b-19",
+          "doc": "efis-140411041451-phpapp01_95.pdf",
+          "page": 20,
+          "content_type": "figure_caption",
+          "rerank_score": 0.08420737087726593,
+          "raw_text": "This is a composite instructional diagram/slide, not a data chart or table.\n\n**Title:** Fuel Injection System\n\n**Main explanatory text:** \u201cElectronic Fuel Injection uses various engine sensors and control module to regulate the opening and closing of injector valve.\u201d\n\n**Labels/bullets visible:**\n- Fuel delivery system\n- Air induction system\n- Sensor system\n- Computer control system\n\n**Diagram labels visible:**\n- Dashboard\n- Throttle Body\n- Intake Air Duct\n- Air Flow Meter\n- Air Cleaner Assembly\n- FUEL PRESSURE REGULATOR\n- low press pump\n- in\n- Fuel rail\n- out\n- Surge Tank\n- GASOLINE TANK\n- EFI filter\n- EFI pump\n- FUEL SYSTEM USING ANTI-SURGE TANK\n- Mass Airflow Meter\n- Throttle Body\n\n**Axes/legend:** None visible.\n\n**Numeric values:** No numeric values are plotted or labeled.\n\n**Key takeaway:** Electronic fuel injection uses engine sensors and a control module to regulate injector valve opening/closing, with the figure illustrating fuel delivery, air induction, sensor, and computer-control subsystems."
+        },
+        {
+          "chunk_id": "efis-140411041451-phpapp01_95-fedeac3e243b-9",
+          "doc": "efis-140411041451-phpapp01_95.pdf",
+          "page": 10,
+          "content_type": "figure_caption",
+          "rerank_score": 0.08304616808891296,
+          "raw_text": "**Visual type:** Educational schematic diagram (not a quantitative chart).  \n**Title:** Multipoint fuel injection (MPI).  \n**Axis titles:** None.  \n**Legend/key text:** 1 Fuel; 2 Air; 3 Throttle valve; 4 Intake manifold; 5 Injectors; 6 Engine.  \n**Labels visible:** Numbered callouts 1\u20136 on the diagram; text above describes a multi-point/port injection system with an injector in the port leading to each cylinder.  \n**Key takeaway:** In multipoint/port fuel injection, fuel is sprayed into each cylinder\u2019s intake port toward the intake valve, using more than one injector location.  \n**Numeric values:** Only callout numbers are shown, not measured data: 1 = Fuel, 2 = Air, 3 = Throttle valve, 4 = Intake manifold, 5 = Injectors, 6 = Engine."
+        },
+        {
+          "chunk_id": "efis-140411041451-phpapp01_95-fedeac3e243b-8",
+          "doc": "efis-140411041451-phpapp01_95.pdf",
+          "page": 9,
+          "content_type": "figure_caption",
+          "rerank_score": 0.05191477760672569,
+          "raw_text": "**Visual type:** Schematic diagram (not a chart/graph; no numeric data).\n\n**Title:** Single Point Fuel Injection (TBI)\n\n**Axis titles:** None.\n\n**Labels/legend text visible:**\n1. fuel  \n2. Air  \n3. Throttle Valve  \n4. Intake Manifold  \n5. Injector  \n6. Engine  \n\n**Key takeaway:** In single-point/TBI fuel injection, fuel is injected at one central point near the throttle valve, mixed with incoming air, and the mixture is distributed through the intake manifold to the engine\u2019s cylinders. No numeric values are plotted or listed."
+        },
+        {
+          "chunk_id": "efis-140411041451-phpapp01_95-fedeac3e243b-14",
+          "doc": "efis-140411041451-phpapp01_95.pdf",
+          "page": 15,
+          "content_type": "figure_caption",
+          "rerank_score": 0.034947872161865234,
+          "raw_text": "**Visual Type:** Block diagram / System flow diagram\n\n**Title:** Fuel System Block Diagrams - 2\n\n**Axis Titles:** None (not applicable to this diagram)\n\n**Labels and Legend Text:**\n*   **Instructional Text:**\n    *   \"Each block represents a component.\"\n    *   \"Lines represent connections between systems.\"\n    *   \"Arrows represent direction of flow.\"\n*   **Annotations:**\n    *   \"Connection lines\"\n    *   \"System and component blocks\"\n    *   \"Direction of information flow/control\"\n*   **Central Component:** ECU\n*   **Left-side Components (Sensors):** ENGINE TEMP SENSOR, INTAKE AIR TEMP SENSOR, MASS AIR FLOW SENSOR, THROTTLE POSITION SENSOR, HEGO SENSOR, CRANKSHAFT SENSOR, CAMSHAFT SENSOR\n*   **Right-side Components (Numeric Labels):**\n    *   INJECTOR 1\n    *   INJECTOR 4\n    *   INJECTOR 2\n    *   INJECTOR 6\n    *   INJECTOR 3\n    *   INJECTOR 5\n    *   COLD START INJECTOR\n\n**Key Takeaway:** The diagram illustrates the direction of information flow in a fuel system, showing multiple engine sensors sending data to the central ECU, which in turn sends control signals to the specific fuel injectors."
+        },
+        {
+          "chunk_id": "efis-140411041451-phpapp01_95-fedeac3e243b-11",
+          "doc": "efis-140411041451-phpapp01_95.pdf",
+          "page": 12,
+          "content_type": "figure_caption",
+          "rerank_score": 0.0179913230240345,
+          "raw_text": "**Visual type:** Instructional slide with an annotated cross-section diagram (not a data chart/table).\n\n**Title:** Electronic Injectors  \n**Diagram title:** Fuel Injector (Cross Section)\n\n**Axis titles:** None.\n\n**Readable labels:** Solenoid; Fuel Filter; Valve Spring; Plunger; Spray Tip; Atomised Fuel; GAS.  \n**Legend text:** Solenoid Components; Fuel Injector Assembly.  \n**Bullet text:** \u201cThe injectors can survive the excessive temperature and pressure of combustion by using the fuel that passes through it as a coolant.\u201d\n\n**Numeric values:** None visible/plotted.\n\n**Key takeaway:** Electronic fuel injectors withstand combustion heat and pressure by using the fuel passing through them as a coolant; the diagram labels their internal components and fuel flow path."
+        }
+      ]
+    }
+  ]
+}
