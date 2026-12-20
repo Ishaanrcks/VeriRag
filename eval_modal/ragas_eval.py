@@ -34,7 +34,7 @@ STORE = f"{VOLUME_PATH}/mmlongbench"
 volume = modal.Volume.from_name(VOLUME_NAME, create_if_missing=True)
 volumes = {VOLUME_PATH: volume}
 SHARDS = 4
-LOCAL_PAYLOADS = "/tmp/claude-501/matrix"   # payloads_{C2,R2,M0}.json live here
+LOCAL_PAYLOADS = str(Path(__file__).resolve().parent.parent / "eval_results" / "matrix")   # payloads_{C2,R2,M0}.json live here
 
 # ragas needs the langchain 0.3 family; pinned together so the resolve stays consistent.
 RAGAS_PINS = [
