@@ -11,8 +11,24 @@ answered from the records. ``install()`` adds one field, ``context``, to every r
                      NLI is run against (it checks raw chunk text, not the generator's context),
     }
 
-This is evaluation tooling only. It wraps the runner's record-builder from outside, so nothing
-under src/ changes and nothing about retrieval, gating or scoring is affected.
+A second field, ``gate2``, keeps every Gate 2 claim's verdict AND its NLI score, which until now
+existed only in the runtime pipeline_log and never reached a record:
+
+    gate2 = {
+      "overall_grounded": bool,
+      "final":    the last attempt's claims: text, claim_type, verdict, nli_score, the chunk ids the
+                  claim was checked against, lexical_overlap, numbers_in_evidence,
+      "attempts": every attempt's claims from the pipeline_log (text, nli_score, label, bucket),
+    }
+
+``nli_score`` is the entailment probability for NLI-scored claims; for structural / presence checks
+the pipeline reuses the same field for a token-overlap fraction, so read it with ``claim_type``.
+
+This is evaluation tooling only. It OBSERVES: it reads attributes of the result and the retrieved
+hits and appends two keys to the finished record. It changes no prompt, threshold, retrieval, gate
+decision or model call, adds none, and never raises into the run (a failure to observe is stored as
+``context_error`` on the record). It wraps the runner's record-builder from outside, so nothing under
+src/ changes.
 """
 
 from __future__ import annotations
@@ -34,6 +50,31 @@ def build_context(result, hits) -> dict:
             rerank_score=getattr(hit, "rerank_score", None), text=getattr(hit, "raw_text", "") or "",
         ))
     return dict(sent_to_llm=sent, chunks=chunks)
+
+
+def _num(value):
+    return None if value is None else float(value)
+
+
+def build_gate2(result) -> dict:
+    """The ``gate2`` field for one question: every claim's verdict and NLI score."""
+    verdict = getattr(result, "gate2_verdict", None)
+    final = [
+        dict(text=claim.claim_text, claim_type=claim.claim_type, verdict=claim.verdict,
+             nli_score=_num(claim.entailment_prob), evidence_chunk_ids=list(claim.evidence_chunk_ids or []),
+             lexical_overlap=_num(getattr(claim, "lexical_overlap", None)),
+             numbers_in_evidence=getattr(claim, "numbers_in_evidence", None))
+        for claim in (getattr(verdict, "claims", None) or [])
+    ]
+    attempts = []
+    for event in getattr(result, "pipeline_log", None) or []:
+        if getattr(event, "stage", None) == "gate2":
+            attempts.append([
+                dict(text=c.get("text"), nli_score=_num(c.get("nli_score")), label=c.get("label"),
+                     bucket=c.get("verdict"))
+                for c in ((getattr(event, "detail", None) or {}).get("claims") or [])
+            ])
+    return dict(overall_grounded=getattr(verdict, "overall_grounded", None), final=final, attempts=attempts)
 
 
 def install(runner_module=None, nodes_module=None) -> None:
@@ -63,7 +104,11 @@ def install(runner_module=None, nodes_module=None) -> None:
             return captured["result"]
 
         record = real_process(row, query_fn=capturing_query_fn, **kwargs)
-        record["context"] = build_context(captured.get("result"), list(last_hits))
+        try:
+            record["context"] = build_context(captured.get("result"), list(last_hits))
+            record["gate2"] = build_gate2(captured.get("result"))
+        except Exception as exc:  # noqa: BLE001 - observing must never cost a benchmark run its result
+            record["context_error"] = f"{type(exc).__name__}: {exc}"
         return record
 
     nodes_module.hybrid_retrieve = retrieve

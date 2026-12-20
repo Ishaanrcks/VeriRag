@@ -152,10 +152,20 @@ def main(config: str):
     out_dir = Path(__file__).resolve().parent.parent / "eval_results" / "matrix"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    payloads = list(run_shard.starmap([(config, i) for i in range(1, SHARDS + 1)]))
+    # spawn() rather than starmap(): the call ids are written to disk before anything runs, so a
+    # dropped connection or a killed session cannot lose the results (they stay fetchable for 7 days
+    # with modal.FunctionCall.from_id(<id>).get()). Each shard is saved the moment it arrives.
+    calls = [run_shard.spawn(config, i) for i in range(1, SHARDS + 1)]
+    ids_file = out_dir / f"calls_{config}.json"
+    ids_file.write_text(json.dumps([c.object_id for c in calls]))
+    print(f"{config}: {len(calls)} shards spawned; call ids saved to {ids_file}", flush=True)
     raw = out_dir / f"payloads_{config}.json"
-    raw.write_text(json.dumps(payloads))          # durable before anything can fail
-    print(f"{config}: {len(payloads)} shard payloads saved to {raw}")
+    payloads = []
+    for done, call in enumerate(calls, start=1):
+        payloads.append(call.get())
+        raw.write_text(json.dumps(payloads))      # durable before anything can fail
+        print(f"{config}: shard payload {done}/{len(calls)} saved to {raw}", flush=True)
+    payloads.sort(key=lambda p: (p.get("run", {}).get("shard") or [0])[0])
 
     summary = merge_and_summarise.remote(config, payloads)
     merged = summary.pop("merged_payload")
