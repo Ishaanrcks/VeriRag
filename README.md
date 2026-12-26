@@ -1,16 +1,10 @@
----
-title: VeriRAG
-emoji: 🔬
-colorFrom: blue
-colorTo: indigo
-sdk: streamlit
-sdk_version: 1.66.1
-app_file: src/verirag/ui/app.py
-pinned: false
-license: mit
----
-
 # VeriRAG
+
+[![CI](https://github.com/Ishaanrcks/VeriRag/actions/workflows/ci.yml/badge.svg)](https://github.com/Ishaanrcks/VeriRag/actions/workflows/ci.yml)
+
+**[Live demo](https://bto5adajzgclp6ioqrzkpnxbpq0kuzcp.lambda-url.ap-south-1.on.aws/)**
+— self-hosted on AWS, wakes on the first request (see
+[docs/deploy_aws.md](docs/deploy_aws.md)); allow ~30–60s on a cold start.
 
 A self-verifying document question-answering system. Ask a question about your
 own documents and VeriRAG answers it with inline citations — or tells you it
@@ -151,6 +145,18 @@ Three models run locally and download on first use: `BAAI/bge-base-en-v1.5`
 groundedness check itself never leave the machine. The hosted API is called for
 contextual prefixing and figure captioning (at ingest time), and for answer
 generation, claim extraction and Gate 1's escalation judge (at query time).
+
+## Deployment
+
+The Streamlit UI above is for local use. The hosted Gradio build
+(`space/app.py` — same pipeline, built for public demo use with a daily
+per-session query budget) runs two places:
+
+- **AWS**, self-hosted on EC2 with a Lambda wake-up so the box isn't billed
+  while idle — this is the live demo linked at the top of this README. See
+  [docs/deploy_aws.md](docs/deploy_aws.md).
+- **Hugging Face Spaces**, the simpler managed alternative. See
+  [docs/deploy_hf_spaces.md](docs/deploy_hf_spaces.md).
 
 ## Current limitations and future work
 
