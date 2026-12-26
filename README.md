@@ -15,6 +15,10 @@ answer whose claims it cannot trace back to the sources. The design goal is
 treated as the worst possible output, and an honest "the sources do not cover
 this" as a correct one.
 
+| Ask | Pipeline Log | Report |
+|---|---|---|
+| ![Ask tab](docs/images/ui_ask.png) | ![Pipeline Log tab](docs/images/ui_pipeline_log.png) | ![Report tab](docs/images/ui_report.png) |
+
 ## How a query flows
 
 ```mermaid
