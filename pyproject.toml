@@ -9,6 +9,9 @@ description = "VeriRAG: a self-verifying document QA system with a two-gate veri
 requires-python = ">=3.11"
 dynamic = ["dependencies"]
 
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "ruff==0.17.7"]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 
