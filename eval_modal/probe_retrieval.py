@@ -89,7 +89,7 @@ def probe(ids: str) -> dict:
 @app.local_entrypoint()
 def main(ids: str):
     out = probe.remote(ids)
-    p = Path("/tmp/claude-501/retrieval_probe.json")
+    p = Path(__file__).resolve().parent.parent / "eval_results" / "probes" / "retrieval_probe.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=2))
     for k in KS:

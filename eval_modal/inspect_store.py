@@ -98,7 +98,7 @@ def inspect(results_file: str) -> dict:
 @app.local_entrypoint()
 def main(results_file: str = "mmlongbench_subset200_v1canonical_tier2_2026-11-01.json"):
     out = inspect.remote(results_file)
-    p = Path("/tmp/claude-501/store_inspect.json")
+    p = Path(__file__).resolve().parent.parent / "eval_results" / "probes" / "store_inspect.json"
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(out, indent=2))
     a = out["stage_a"]

@@ -46,8 +46,10 @@ app = modal.App(f"{APP_PREFIX}-ablate", image=image)
               volumes=volumes, secrets=[secret()])
 def ablate(config: str, ids: str) -> dict:
     volume.reload()  # read the store the ingest job committed; never commit back
+    from eval_modal.record_context import install
     from verirag.eval.mmlongbench_runner import run_benchmark
 
+    install()  # records also carry the text the pipeline saw (eval only)
     scope, gates = CONFIGS[config]
     payload = run_benchmark(
         SUBSET, STORE, out_dir=f"/tmp/ablation/{config}", scope=scope, gates=gates,
@@ -58,7 +60,7 @@ def ablate(config: str, ids: str) -> dict:
     answerable = [r for r in rows if r["expected_verdict"] == "answer"]
     decline = [r for r in rows if r["expected_verdict"] == "decline"]
     return dict(
-        config=config, scope=scope, gates=gates, n=len(rows),
+        payload=payload, config=config, scope=scope, gates=gates, n=len(rows),
         strict_accuracy=payload["metrics_strict"]["accuracy"],
         lenient_accuracy=payload["metrics_lenient"]["accuracy"],
         answerable_n=len(answerable),
@@ -85,8 +87,11 @@ def ablate(config: str, ids: str) -> dict:
 @app.local_entrypoint()
 def main(config: str, ids: str):
     result = ablate.remote(config, ids)
-    out = Path(f"/tmp/claude-501/ablation_{config}.json")
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out_dir = Path(__file__).resolve().parent.parent / "eval_results" / "ablation"  # in the repo, not /tmp
+    out_dir.mkdir(parents=True, exist_ok=True)
+    payload = result.pop("payload")
+    (out_dir / f"records_{config}.json").write_text(json.dumps(payload, indent=2, default=str))
+    out = out_dir / f"ablation_{config}.json"
     out.write_text(json.dumps(result, indent=2))
     print(f"{config}: strict={result['strict_accuracy']:.3f} "
           f"answerable {result['answerable_correct']}/{result['answerable_n']} "

@@ -114,6 +114,11 @@ class Settings(BaseSettings):
     # Re-fit this on the full 200-question subset before trusting it further.
     gate1_high_threshold: float = 0.15
     gate1_low_threshold: float = 0.05
+    # Which escalation-band judge to use. "v1" is the original single-call,
+    # bundle-the-passages, global-verdict prompt. "v2" grades chunks separately
+    # (extract-then-judge, with few-shot calibration) and is sufficient if any
+    # single chunk yields a supporting quote.
+    gate1_judge_version: str = "v1"
 
     # --- Benchmark-only experiment flags (ALL default False: production behaviour
     # is exactly what it was before these existed). eval/flags.py turns them on for

@@ -51,3 +51,9 @@ dist/
 
 # Transient per-run eval checkpoints under the results subdir
 eval_results/results/*_PARTIAL.json
+
+# Claude Code local state
+.claude/
+
+# Raw per-shard matrix payloads duplicate records_<config>.json (tracked); keep them on disk, not in git
+eval_results/matrix/payloads_*.json

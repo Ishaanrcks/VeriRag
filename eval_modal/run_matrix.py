@@ -78,11 +78,13 @@ app = modal.App(f"{APP_PREFIX}-matrix", image=image)
 def run_shard(config: str, index: int) -> dict:
     """One shard of one configuration. Reads the store; never commits the Volume."""
     volume.reload()
+    from eval_modal.record_context import install
     from verirag.eval.flags import apply_flags
     from verirag.eval.mmlongbench_runner import run_benchmark
 
     flags, scope, gates = CONFIGS[config]
     apply_flags(flags)  # also pins generation temperature to 0
+    install()  # every record also carries the text the pipeline saw (eval only; src/ untouched)
     return run_benchmark(
         SUBSET, STORE, out_dir=f"/tmp/matrix/{config}", scope=scope, gates=gates,
         shard=(index, SHARDS), only_ingested=True,
@@ -114,6 +116,7 @@ def merge_and_summarise(config: str, payloads: list[dict]) -> dict:
     decline = [r for r in rows if r["expected_verdict"] == "decline"]
     q165 = next((r for r in rows if r["id"] == 165), None)
     return dict(
+        merged_payload=merged,  # the full results JSON (all records); main() writes it to disk
         config=config, flags=CONFIGS[config][0], scope=CONFIGS[config][1],
         gates=CONFIGS[config][2], n=len(rows),
         strict_accuracy=merged["metrics_strict"]["accuracy"],
@@ -145,16 +148,32 @@ def main(config: str):
     """
     if config not in CONFIGS:
         raise SystemExit(f"unknown config {config!r}; known: {list(CONFIGS)}")
-    out_dir = Path("/tmp/claude-501/matrix")
+    # In the repo, never /tmp: these files were lost once already when /tmp was cleaned.
+    out_dir = Path(__file__).resolve().parent.parent / "eval_results" / "matrix"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    payloads = list(run_shard.starmap([(config, i) for i in range(1, SHARDS + 1)]))
+    # spawn() rather than starmap(): the call ids are written to disk before anything runs, so a
+    # dropped connection or a killed session cannot lose the results (they stay fetchable for 7 days
+    # with modal.FunctionCall.from_id(<id>).get()). Each shard is saved the moment it arrives.
+    calls = [run_shard.spawn(config, i) for i in range(1, SHARDS + 1)]
+    ids_file = out_dir / f"calls_{config}.json"
+    ids_file.write_text(json.dumps([c.object_id for c in calls]))
+    print(f"{config}: {len(calls)} shards spawned; call ids saved to {ids_file}", flush=True)
     raw = out_dir / f"payloads_{config}.json"
-    raw.write_text(json.dumps(payloads))          # durable before anything can fail
-    print(f"{config}: {len(payloads)} shard payloads saved to {raw}")
+    payloads = []
+    for done, call in enumerate(calls, start=1):
+        payloads.append(call.get())
+        raw.write_text(json.dumps(payloads))      # durable before anything can fail
+        print(f"{config}: shard payload {done}/{len(calls)} saved to {raw}", flush=True)
+    payloads.sort(key=lambda p: (p.get("run", {}).get("shard") or [0])[0])
 
     summary = merge_and_summarise.remote(config, payloads)
+    merged = summary.pop("merged_payload")
+    # records_<config>.json has the same shape as eval_results/results/*.json, so
+    # scripts/audit/classify_failures.py reads it directly.
+    (out_dir / f"records_{config}.json").write_text(json.dumps(merged, indent=2, default=str))
     (out_dir / f"summary_{config}.json").write_text(json.dumps(summary, indent=2))
+    print(f"{config}: per-question records saved to {out_dir / f'records_{config}.json'}")
     print(f"{config}: strict={summary['strict_accuracy']:.3f} "
           f"answerable {summary['answerable_correct']}/{summary['answerable_n']} "
           f"unanswerable {summary['unanswerable_correct']}/{summary['unanswerable_n']} "

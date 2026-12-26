@@ -100,6 +100,11 @@ def main() -> int:
             from verirag.eval.flags import apply_flags
 
             apply_flags(args.flags)
+        # Persist the text the pipeline saw into every record (eval-only; nothing under src/ changes).
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from eval_modal.record_context import install as install_record_context
+
+        install_record_context()
         shard = None
         if args.shard:
             i, n = args.shard.split("/")

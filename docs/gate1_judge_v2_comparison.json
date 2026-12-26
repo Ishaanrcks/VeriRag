@@ -1,0 +1,74 @@
+[
+  {
+    "qid": 23,
+    "question": "What are the program execution function names with blue background in our proposed model in the first figure in the paper?  Please write down the answer in a list format with ascending alphabetical order, e.g., [\"a\",\"b\"]",
+    "gold": "['Fact Checker']",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages describe the PROGRAM FC model and its figure, but they never list the function names shown with blue background in the first figure, so no answer can be constructed.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. The passage lists function names such as Fact Checker, QA Model, and Logical Reasoner but does not state which have a blue background in the first figure."
+  },
+  {
+    "qid": 55,
+    "question": "What is the title of the diagram on page 9?",
+    "gold": "Leadership, Workforce and Infrastructure",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages mention figures (Figure 2, Figure 4) but never reference page 9 or any diagram title on that page.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. The passage is the paper's title and abstract and does not mention any diagram on page 9."
+  },
+  {
+    "qid": 63,
+    "question": "How many strengths and weaknesses are metioned in Appendix E?",
+    "gold": "['0', '0']",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages mention Appendix E only as a list of environmental scan sources, while the strengths and weaknesses list is labeled Appendix C, so nothing establishes how many strengths and weaknesses appear in Appendix E.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. Lists environmental scan resources but does not state how many strengths and weaknesses are in Appendix E."
+  },
+  {
+    "qid": 82,
+    "question": "For the papers that adopted the Model Debate strategy in Table 2, how many of them are not mentioned in Section 3.4? Write the answer in integer format.",
+    "gold": "2",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages include fragments of tables and a partial Section 3.4 on Multi-Agent Debate, but no passage shows Table 2's \"Model Debate\" entries or the full list of papers mentioned in Section 3.4, so the count cannot be determined.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. Mentions Section 3.4 only in the context of prompt format, not which Model Debate papers are or are not covered there."
+  },
+  {
+    "qid": 152,
+    "question": "what is EBITDA  for costco in FY2021?",
+    "gold": "8489",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages discuss Costco's accounting policies, business description, and forward-looking statements, but none mention EBITDA or provide the financial figures needed to calculate it for FY2021.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. Discusses foreign currency and revenue recognition accounting policies but does not state Costco's FY2021 EBITDA."
+  },
+  {
+    "qid": 172,
+    "question": "WHAT IS THE 2nd OBJECTIVE OF REGULATORY EFFICIENCY?",
+    "gold": "By December 31,2018, reduce the average time to issue a facility license from 60 days (2015) to 45 days",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages list objectives under Strategic Priority 5: Regulatory Efficiency but do not label or number them as a \"2nd objective,\" and the text is truncated before any such ordering is established.",
+    "v2_verdict": "sufficient",
+    "v2_reason": "Passage 1 supports: B By December 31, 2018, reduce the average time to issue a facility license \nfrom 60 day"
+  },
+  {
+    "qid": 184,
+    "question": "How many prompt examples are given in the Appendix? ",
+    "gold": "15",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages mention that full prompt templates are in Appendix D and that Appendix C contains error examples, but none states how many prompt examples the Appendix gives.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. Mentions that full templates are in Appendix D but does not state how many prompt examples the Appendix gives."
+  },
+  {
+    "qid": 197,
+    "question": "In the photo provided by BRYAN VOON,  how many different people are there wearing glasses?",
+    "gold": "3",
+    "v1_verdict": "insufficient",
+    "v1_reason": "The passages mention Bryan Voon and describe photos of him and colleagues, but contain no information about how many people in any photo are wearing glasses.",
+    "v2_verdict": "insufficient",
+    "v2_reason": "No passage yielded a supporting quote. The passage lists academic majors and does not mention any photo or people wearing glasses."
+  }
+]
