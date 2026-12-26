@@ -163,8 +163,6 @@ per-session query budget) runs two places:
 - **AWS**, self-hosted on EC2 with a Lambda wake-up so the box isn't billed
   while idle — this is the live demo linked at the top of this README. See
   [docs/deploy_aws.md](docs/deploy_aws.md).
-- **Hugging Face Spaces**, the simpler managed alternative. See
-  [docs/deploy_hf_spaces.md](docs/deploy_hf_spaces.md).
 
 ## Current limitations and future work
 
