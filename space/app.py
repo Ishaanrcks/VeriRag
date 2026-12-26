@@ -78,6 +78,10 @@ NOTICE = (
 )
 
 _DEMO_NAMES: list[str] = []
+# Set by startup() when demo corpus ingestion stopped early for lack of DeepSeek
+# balance. Shown in the corpus sidebar so a visitor sees why it's incomplete
+# instead of silently fewer documents than expected.
+_DEMO_WARNING: str | None = None
 
 # ---- global daily budget on the server key (the real spend protection) ------
 # In-memory counter under a lock, reset at midnight (server time). Resets on a
@@ -104,9 +108,10 @@ def _budget_consume() -> None:
 # sidebar handlers
 # ---------------------------------------------------------------------------
 def _corpus_md(session_id: str) -> str:
+    banner = f"> ⚠️ {_DEMO_WARNING}\n\n" if _DEMO_WARNING else ""
     rows = H.list_corpus(session_id)
     if not rows:
-        return "**Your corpus**\n\nNothing ingested yet."
+        return banner + "**Your corpus**\n\nNothing ingested yet."
     lines = [f"**Your corpus** — {len(rows)} document(s)"]
     for r in rows:
         from pathlib import Path
@@ -115,7 +120,7 @@ def _corpus_md(session_id: str) -> str:
         scope = "demo" if r.get("session_id") == H.SHARED_SESSION_ID else "yours"
         lines.append(f"- {icon} **{name}**  \n  `{str(r.get('doc_id',''))[:20]}` · "
                      f"{r.get('format','?')} · _{scope}_")
-    return "\n".join(lines)
+    return banner + "\n".join(lines)
 
 
 def _ingest_url(url, session_id):
@@ -882,8 +887,10 @@ def build_demo() -> gr.Blocks:
 if __name__ == "__main__":
     if not os.getenv("DEEPSEEK_API_KEY"):
         print("WARNING: DEEPSEEK_API_KEY is not set — the free path will fail until it is.")
-    _DEMO_NAMES = H.startup()
+    _DEMO_NAMES, _DEMO_WARNING = H.startup()
     print(f"Demo corpus preloaded: {_DEMO_NAMES}")
+    if _DEMO_WARNING:
+        print(f"WARNING: {_DEMO_WARNING}")
     build_demo().queue(max_size=16).launch(
         server_name="0.0.0.0",
         # serve demo-corpus files (and uploads) over /file= so PDF page links open

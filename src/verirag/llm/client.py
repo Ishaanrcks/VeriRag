@@ -80,6 +80,34 @@ def set_surface_quota(enabled: bool) -> None:
     _surface_quota.set(bool(enabled))
 
 
+# Set when a call fails with DeepSeek's "no funds left on this account" error
+# (HTTP 402) -- a permanent state until someone tops up the account, unlike a
+# rate limit. A plain module global (not a ContextVar) is deliberate: it is a
+# process-wide fact about the backend key's account, not a per-session one.
+_insufficient_balance_seen = False
+
+
+def _is_insufficient_balance(exc: Exception) -> bool:
+    if getattr(exc, "status_code", None) != 402:
+        return False
+    body = getattr(exc, "body", None)
+    code = body.get("error", {}).get("code") if isinstance(body, dict) else None
+    return code == "insufficient_balance_error"
+
+
+def insufficient_balance_detected() -> bool:
+    """True once a call has failed with DeepSeek's insufficient-balance error.
+
+    Callers that loop over many calls (demo corpus ingestion) can check this
+    to stop early instead of repeating a call that cannot succeed."""
+    return _insufficient_balance_seen
+
+
+def reset_insufficient_balance_flag() -> None:
+    global _insufficient_balance_seen
+    _insufficient_balance_seen = False
+
+
 @lru_cache(maxsize=8)
 def _client_for_key(api_key: str) -> OpenAI:
     """One cached client per distinct key (backend key + any user keys)."""
@@ -144,6 +172,9 @@ def chat_completion(
             ) from exc
         return None
     except Exception as exc:  # noqa: BLE001 - degrade gracefully, never raise
+        if _is_insufficient_balance(exc):
+            global _insufficient_balance_seen
+            _insufficient_balance_seen = True
         logger.warning(
             "DeepSeek chat completion failed (model=%s, %s): %s",
             model, type(exc).__name__, exc,

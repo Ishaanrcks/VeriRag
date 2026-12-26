@@ -83,11 +83,19 @@ class DemoError(Exception):
 # ---------------------------------------------------------------------------
 # startup: preload the demo corpus, sweep any stale visitor uploads
 # ---------------------------------------------------------------------------
-def startup() -> list[str]:
+def startup() -> tuple[list[str], str | None]:
     """Ingest demo_corpus/ under the shared id (idempotent) and drop every
-    non-shared session's chunks. Returns the demo document names."""
+    non-shared session's chunks.
+
+    Returns (demo document names actually ingested, a warning message if
+    ingestion stopped early because the backend DeepSeek account has no
+    balance -- contextual prefixing and figure captioning would fail on
+    every remaining chunk, so there is no point paying for the CPU time."""
     from verirag.ingest import ingest_file
+    from verirag.llm.client import insufficient_balance_detected, reset_insufficient_balance_flag
     from verirag.retrieval import vector_store
+
+    reset_insufficient_balance_flag()
 
     # fresh slate: remove anything that is not the shared demo corpus
     with contextlib.suppress(Exception):
@@ -99,21 +107,34 @@ def startup() -> list[str]:
             vector_store.delete_by_session(sid)
 
     names: list[str] = []
+    warning: str | None = None
     if _DEMO_CORPUS.is_dir():
         # Skip the corpus's own metadata files (README.md, LICENSES.md); they are
         # not demo content and should not be answerable.
         _SKIP = {"readme.md", "licenses.md"}
-        for entry in sorted(_DEMO_CORPUS.iterdir()):
-            if entry.suffix.lower() not in (".pdf", ".txt", ".md", ".docx", ".pptx"):
-                continue
-            if entry.name.lower() in _SKIP:
-                continue
+        entries = [
+            e for e in sorted(_DEMO_CORPUS.iterdir())
+            if e.suffix.lower() in (".pdf", ".txt", ".md", ".docx", ".pptx")
+            and e.name.lower() not in _SKIP
+        ]
+        for i, entry in enumerate(entries):
+            if insufficient_balance_detected():
+                skipped = ", ".join(e.name for e in entries[i:])
+                warning = (
+                    "Demo corpus ingestion stopped early: the backend DeepSeek "
+                    "account has no balance left, so contextual prefixing and "
+                    f"figure captioning cannot run. Not ingested: {skipped}. "
+                    "This will resolve once the account is topped up and the "
+                    "service is restarted."
+                )
+                logger.warning(warning)
+                break
             try:
                 ingest_file(entry, session_id=SHARED_SESSION_ID)
                 names.append(entry.name)
             except Exception as exc:  # noqa: BLE001 - a bad demo file must not kill boot
                 logger.warning("demo preload failed for %s: %s", entry.name, exc)
-    return names
+    return names, warning
 
 
 def new_session_id() -> str:
