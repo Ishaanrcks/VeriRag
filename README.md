@@ -19,19 +19,27 @@ this" as a correct one.
 
 ```mermaid
 flowchart TD
-    Q["Question"] --> R["Retrieve<br/>dense + sparse, RRF fusion,<br/>cross-encoder rerank"]
+    Q["Question"] --> R["Retrieve<br/>dense+sparse, rerank"]
     R --> G1{"Gate 1<br/>coverage"}
-    G1 -->|insufficient| AB1["Abstain<br/>'no relevant information'"]
-    G1 -->|sufficient| GEN["Generate<br/>answer with [n] citations"]
-    GEN --> G2{"Gate 2<br/>groundedness (NLI)"}
-    G2 -->|every claim supported| OK["Verified answer<br/>+ citations"]
-    G2 -->|unsupported claim| LOOP{"retries left?"}
-    LOOP -->|yes| RG["Regenerate<br/>avoiding those claims"]
+    G1 -->|insufficient| AB1["Abstain"]
+    G1 -->|sufficient| GEN["Generate<br/>cited answer"]
+    GEN --> G2{"Gate 2<br/>groundedness"}
+    G2 -->|every claim supported| OK["Verified<br/>answer"]
+    G2 -->|unsupported claim| LOOP{"retries<br/>left?"}
+    LOOP -->|yes| RG["Regenerate"]
     RG --> G2
     LOOP -->|no| SOME{"any claim<br/>verified?"}
-    SOME -->|yes| PA["Partial answer<br/>full text + 'Verified facts' list;<br/>unverified parts stay visible"]
-    SOME -->|no| AB2["Abstain<br/>'could not verify a claim'"]
+    SOME -->|yes| PA["Partial<br/>answer"]
+    SOME -->|no| AB2["Abstain"]
 ```
+
+- **Retrieve** — dense + sparse (RRF fusion), then cross-encoder rerank.
+- **Abstain** (Gate 1) — "no relevant information" found.
+- **Generate** — answer with `[n]` citations.
+- **Gate 2** — groundedness via a local NLI encoder.
+- **Regenerate** — retries, avoiding the claims that failed.
+- **Partial answer** — full text + a "Verified facts" list; unverified parts stay visible.
+- **Abstain** (Gate 2) — "could not verify a claim".
 
 When the retries are spent, an answer with **at least one** verified claim is
 returned as a *partial* answer rather than withheld: the generator's text is
