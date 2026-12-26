@@ -1,0 +1,1005 @@
+{
+  "config": "C1",
+  "flags": "gate2_visual_verify",
+  "scope": "pooled",
+  "gates": true,
+  "n": 88,
+  "strict_accuracy": 0.22407516725698542,
+  "lenient_accuracy": 0.22623966942148757,
+  "answerable_correct": 9,
+  "answerable_n": 74,
+  "unanswerable_correct": 11,
+  "unanswerable_n": 14,
+  "unanswerable_lost": [
+    18,
+    165,
+    195
+  ],
+  "q165": {
+    "score": 0.0,
+    "pred": "Failed to extract",
+    "outcome": "abstained",
+    "answer": ""
+  },
+  "outcomes": {
+    "answered": 15,
+    "partial": 13,
+    "abstained": 51,
+    "refused": 9
+  },
+  "visual_checks": 27,
+  "citation_repairs": 0,
+  "per_question": {
+    "1": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "meta_excluded": 1,
+        "supported_single": 3,
+        "absence_unverified": 1
+      }
+    },
+    "2": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.406",
+      "gate2": {
+        "not_supported": 6
+      }
+    },
+    "4": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.571",
+      "gate2": {
+        "supported_single": 4,
+        "absence_unverified": 1,
+        "meta_excluded": 1
+      }
+    },
+    "6": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.001",
+      "gate2": {}
+    },
+    "8": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "answered",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "supported_single": 5,
+        "absence_unverified": 1
+      }
+    },
+    "11": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.960",
+      "gate2": {
+        "meta_excluded": 1,
+        "caption_only_uncertified": 3,
+        "not_supported": 1,
+        "absence_unverified": 1
+      }
+    },
+    "13": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.672",
+      "gate2": {
+        "absence_unverified": 2,
+        "meta_excluded": 1
+      }
+    },
+    "14": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "3",
+      "expected": "answer",
+      "gate1": "sufficient/llm_escalation/0.096",
+      "gate2": {
+        "caption_only_uncertified": 2,
+        "visually_verified": 1
+      }
+    },
+    "18": {
+      "group": "unanswerable",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Examples of generated reasoning programs",
+      "expected": "decline",
+      "gate1": "sufficient/llm_escalation/0.088",
+      "gate2": {
+        "supported_presence": 1,
+        "not_supported": 1
+      }
+    },
+    "19": {
+      "group": "chart",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.454",
+      "gate2": {
+        "meta_excluded": 1,
+        "caption_only_uncertified": 6,
+        "absence_unverified": 2
+      }
+    },
+    "20": {
+      "group": "multiple",
+      "score": 1.0,
+      "outcome": "answered",
+      "pred": "16",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.918",
+      "gate2": {
+        "supported_single": 3,
+        "absence_unverified": 1
+      }
+    },
+    "23": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/llm_escalation/0.056",
+      "gate2": {}
+    },
+    "29": {
+      "group": "table",
+      "score": 0.8095238095238095,
+      "outcome": "partial",
+      "pred": "['Mr. S.V. Shanbhag']",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.372",
+      "gate2": {
+        "not_supported": 4,
+        "supported_single": 1
+      }
+    },
+    "30": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "7531",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.480",
+      "gate2": {
+        "supported_single": 3
+      }
+    },
+    "32": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "insufficient/threshold_low/0.039",
+      "gate2": {}
+    },
+    "37": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "not_supported": 1,
+        "caption_only_uncertified": 2
+      }
+    },
+    "41": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.990",
+      "gate2": {
+        "meta_excluded": 2,
+        "caption_only_uncertified": 2
+      }
+    },
+    "43": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.916",
+      "gate2": {
+        "supported_presence": 2,
+        "absence_unverified": 1,
+        "meta_excluded": 1
+      }
+    },
+    "44": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.953",
+      "gate2": {
+        "false_hedge": 1,
+        "caption_only_uncertified": 3
+      }
+    },
+    "45": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.573",
+      "gate2": {
+        "not_supported": 3,
+        "supported_combination": 1,
+        "absence_unverified": 1,
+        "meta_excluded": 1
+      }
+    },
+    "49": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.008",
+      "gate2": {}
+    },
+    "50": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "insufficient/threshold_low/0.030",
+      "gate2": {}
+    },
+    "54": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.036",
+      "gate2": {}
+    },
+    "55": {
+      "group": "chart",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/llm_escalation/0.108",
+      "gate2": {}
+    },
+    "56": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.043",
+      "gate2": {}
+    },
+    "63": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.275",
+      "gate2": {
+        "not_supported": 2,
+        "supported_single": 1,
+        "false_hedge": 1
+      }
+    },
+    "64": {
+      "group": "table",
+      "score": 1.0,
+      "outcome": "answered",
+      "pred": "978",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.999",
+      "gate2": {
+        "supported_single": 3
+      }
+    },
+    "68": {
+      "group": "chart",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.888",
+      "gate2": {
+        "caption_only_uncertified": 3
+      }
+    },
+    "69": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.031",
+      "gate2": {}
+    },
+    "75": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.663",
+      "gate2": {
+        "supported_single": 1,
+        "absence_unverified": 2,
+        "meta_excluded": 1
+      }
+    },
+    "77": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.003",
+      "gate2": {}
+    },
+    "78": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.984",
+      "gate2": {
+        "absence_unverified": 1,
+        "meta_excluded": 1,
+        "supported_single": 3
+      }
+    },
+    "79": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.952",
+      "gate2": {
+        "not_supported": 3,
+        "supported_single": 1
+      }
+    },
+    "80": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.013",
+      "gate2": {}
+    },
+    "82": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.043",
+      "gate2": {}
+    },
+    "83": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.916",
+      "gate2": {
+        "absence_unverified": 1,
+        "meta_excluded": 4
+      }
+    },
+    "84": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.508",
+      "gate2": {
+        "false_hedge": 1,
+        "meta_excluded": 1,
+        "not_supported": 3
+      }
+    },
+    "86": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "36%",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/1.000",
+      "gate2": {
+        "supported_single": 6
+      }
+    },
+    "87": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "partial",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.746",
+      "gate2": {
+        "not_supported": 3,
+        "supported_single": 3,
+        "false_hedge": 1,
+        "meta_excluded": 1
+      }
+    },
+    "88": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/llm_escalation/0.054",
+      "gate2": {}
+    },
+    "93": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.021",
+      "gate2": {}
+    },
+    "96": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "absence_unverified": 3,
+        "supported_single": 5
+      }
+    },
+    "97": {
+      "group": "chart",
+      "score": 1.0,
+      "outcome": "partial",
+      "pred": "51%",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/1.000",
+      "gate2": {
+        "visually_verified": 1,
+        "caption_only_uncertified": 2
+      }
+    },
+    "101": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.002",
+      "gate2": {}
+    },
+    "105": {
+      "group": "multiple",
+      "score": 1.0,
+      "outcome": "answered",
+      "pred": "[\"90%\",\"42%\",\"39%\"]",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/1.000",
+      "gate2": {
+        "supported_single": 4
+      }
+    },
+    "106": {
+      "group": "chart",
+      "score": 0.9090909090909091,
+      "outcome": "answered",
+      "pred": "0\u2013375 miles",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "visually_verified": 2,
+        "absence_unverified": 1
+      }
+    },
+    "109": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.001",
+      "gate2": {}
+    },
+    "110": {
+      "group": "chart",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "Google Play store, 1.3",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.990",
+      "gate2": {
+        "visually_verified": 1,
+        "supported_presence": 2
+      }
+    },
+    "113": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.988",
+      "gate2": {
+        "not_supported": 4,
+        "supported_single": 2
+      }
+    },
+    "117": {
+      "group": "chart",
+      "score": 1.0,
+      "outcome": "answered",
+      "pred": "21%",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.684",
+      "gate2": {
+        "visually_verified": 2
+      }
+    },
+    "120": {
+      "group": "layout",
+      "score": 1.0,
+      "outcome": "answered",
+      "pred": "['Land Law', 'Urban Economics', 'Real Es",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.758",
+      "gate2": {
+        "supported_single": 7
+      }
+    },
+    "121": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.328",
+      "gate2": {
+        "absence_unverified": 2,
+        "caption_only_uncertified": 3,
+        "meta_excluded": 1
+      }
+    },
+    "122": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.002",
+      "gate2": {}
+    },
+    "123": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "partial",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.152",
+      "gate2": {
+        "meta_excluded": 1,
+        "not_supported": 1,
+        "supported_single": 1,
+        "absence_unverified": 2
+      }
+    },
+    "128": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.966",
+      "gate2": {
+        "caption_only_uncertified": 4
+      }
+    },
+    "132": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.377",
+      "gate2": {
+        "caption_only_uncertified": 4
+      }
+    },
+    "133": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.859",
+      "gate2": {
+        "absence_unverified": 2,
+        "supported_single": 1
+      }
+    },
+    "134": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.216",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "135": {
+      "group": "chart",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.942",
+      "gate2": {
+        "supported_single": 2,
+        "meta_excluded": 2
+      }
+    },
+    "136": {
+      "group": "table",
+      "score": 1.0,
+      "outcome": "partial",
+      "pred": "4",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.994",
+      "gate2": {
+        "supported_single": 7,
+        "not_supported": 2
+      }
+    },
+    "140": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.007",
+      "gate2": {}
+    },
+    "145": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.653",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "146": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.948",
+      "gate2": {
+        "not_supported": 4,
+        "supported_presence": 1,
+        "supported_single": 6
+      }
+    },
+    "147": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "insufficient/threshold_low/0.007",
+      "gate2": {}
+    },
+    "151": {
+      "group": "unanswerable",
+      "score": 1.0,
+      "outcome": "refused",
+      "pred": "Not answerable",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.163",
+      "gate2": {
+        "meta_excluded": 5,
+        "absence_unverified": 2
+      }
+    },
+    "152": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "insufficient/llm_escalation/0.057",
+      "gate2": {}
+    },
+    "153": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.634",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "155": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "Internal (within Agency)",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.976",
+      "gate2": {
+        "supported_single": 4
+      }
+    },
+    "157": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Not answerable",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.032",
+      "gate2": {}
+    },
+    "164": {
+      "group": "layout",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.001",
+      "gate2": {}
+    },
+    "165": {
+      "group": "unanswerable",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.503",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "167": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "partial",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.287",
+      "gate2": {
+        "visually_verified": 5,
+        "caption_only_uncertified": 1
+      }
+    },
+    "168": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.638",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "170": {
+      "group": "multiple",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.966",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "171": {
+      "group": "chart",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "172": {
+      "group": "layout",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.383",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "174": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.343",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "176": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "insufficient/llm_escalation/0.052",
+      "gate2": {}
+    },
+    "184": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.374",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "186": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "Fail to answer",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.974",
+      "gate2": {
+        "meta_excluded": 1
+      }
+    },
+    "188": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.983",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "190": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.930",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "192": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "insufficient/llm_escalation/0.084",
+      "gate2": {}
+    },
+    "194": {
+      "group": "table",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.997",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "195": {
+      "group": "unanswerable",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "decline",
+      "gate1": "sufficient/threshold_high/0.999",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "196": {
+      "group": "unlabeled_evidence",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.873",
+      "gate2": {
+        "not_supported": 1
+      }
+    },
+    "197": {
+      "group": "figure",
+      "score": 0.0,
+      "outcome": "answered",
+      "pred": "Fail to answer",
+      "expected": "answer",
+      "gate1": "sufficient/threshold_high/0.448",
+      "gate2": {
+        "meta_excluded": 1
+      }
+    },
+    "199": {
+      "group": "text",
+      "score": 0.0,
+      "outcome": "abstained",
+      "pred": "Failed to extract",
+      "expected": "answer",
+      "gate1": "insufficient/threshold_low/0.046",
+      "gate2": {}
+    }
+  }
+}
