@@ -82,10 +82,20 @@ project reports limitations:
   readiness poll — either the Lambda page polling port 7860 client-side
   before redirecting, or the Lambda itself checking before returning — not
   yet built.
-- **No idle auto-shutdown.** Once woken, the instance runs until manually
-  stopped. There's no idle-detection cron to stop it after a period of no
-  requests, so a forgotten tab (or a bot that crawls the public URL) keeps it
-  billing. This is the highest-priority gap given the Function URL is public.
+- **Auto-shutdown is a fixed timer, not idle detection.** `verirag.service`
+  shuts the instance down 1 hour after it starts (`ExecStartPost=+sleep 3600
+  && shutdown -h now`), regardless of whether anyone's using it. This caps
+  worst-case billing from a forgotten tab or a bot crawling the public URL,
+  but it will also kill an active session right at the 1-hour mark. True
+  idle detection (last-request timestamp, stop after N idle minutes) is
+  still open.
 - **HTTP only, no TLS.** The app is served over plain `http://` on port 7860.
   Terminating TLS (Nginx or Caddy in front of the Gradio port, with
   Let's Encrypt) is still open.
+- **No DeepSeek balance monitoring.** If the backend account runs out of
+  funds, demo corpus ingestion now stops early and surfaces a warning in the
+  corpus sidebar instead of silently degrading through every remaining
+  file's chunks (see `llm/client.py`'s `insufficient_balance_detected`), but
+  nothing pages anyone when it happens — the first signal is still a
+  visitor seeing the warning or a query failing. A balance check in the
+  wake-up Lambda, or a scheduled alert, is still open.
