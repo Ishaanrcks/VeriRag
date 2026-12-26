@@ -88,11 +88,14 @@ _insufficient_balance_seen = False
 
 
 def _is_insufficient_balance(exc: Exception) -> bool:
-    if getattr(exc, "status_code", None) != 402:
-        return False
-    body = getattr(exc, "body", None)
-    code = body.get("error", {}).get("code") if isinstance(body, dict) else None
-    return code == "insufficient_balance_error"
+    # openai's client already unwraps the response body's outer "error" key
+    # before building the exception (see OpenAI._make_status_error), so
+    # ``exc.code`` is the inner error code directly -- not ``exc.body["error"]
+    # ["code"]``, which is always None because .body is already unwrapped.
+    return (
+        getattr(exc, "status_code", None) == 402
+        and getattr(exc, "code", None) == "insufficient_balance_error"
+    )
 
 
 def insufficient_balance_detected() -> bool:
